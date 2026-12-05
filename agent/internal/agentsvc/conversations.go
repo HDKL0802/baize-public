@@ -259,7 +259,9 @@ func (s *Service) RunInConversation(ctx context.Context, convID, text, strictnes
 	if err := s.appendConvMessage(convID, "user", text, conv.Direction, ""); err != nil {
 		return "", err
 	}
-	res, err := s.Run(ctx, text, recipe, strictness, "")
+	// 自动挂技能（item 20 闭环）：按关键词匹配候选技能，命中则把技能名挂进任务提示（历史仍存用户原文）。
+	goal := attachSkills(s, text)
+	res, err := s.Run(ctx, goal, recipe, strictness, "")
 	if err != nil {
 		_ = s.appendConvMessage(convID, "assistant", "运行失败："+err.Error(), conv.Direction, "")
 		return "", err

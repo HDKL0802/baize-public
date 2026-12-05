@@ -71,3 +71,26 @@ func TestSkillReviewFileLayer(t *testing.T) {
 		t.Fatal("长度<=3 的拉丁片段不应成词")
 	}
 }
+// 自动挂技能：命中技能时任务提示带【参考技能】前缀，无命中返回原文。
+func TestAttachSkills(t *testing.T) {
+	dir := t.TempDir()
+	s := &Service{dataDir: dir}
+	if got := attachSkills(s, "今天天气怎么样"); got != "今天天气怎么样" {
+		t.Fatalf("无命中应返回原文，got %q", got)
+	}
+	skillDir := filepath.Join(dir, "note-sync")
+	_ = os.MkdirAll(skillDir, 0o755)
+	_ = os.WriteFile(filepath.Join(skillDir, "SKILL.md"), []byte("---\nname: 笔记同步\ndescription: 把笔记同步到云端\ntriggers: [sync, 笔记]\n---\n正文\n"), 0o644)
+	lib, err := skills.Load(dir)
+	if err != nil || len(lib.All()) == 0 {
+		t.Fatalf("技能加载失败：%v", err)
+	}
+	s.skills = lib
+	got := attachSkills(s, "帮我把笔记同步到云端")
+	if !strings.HasPrefix(got, "【参考技能】笔记同步（note-sync）") {
+		t.Fatalf("命中应挂技能前缀，got %q", got)
+	}
+	if !strings.HasSuffix(got, "帮我把笔记同步到云端") {
+		t.Fatalf("用户原文应保留在末尾，got %q", got)
+	}
+}

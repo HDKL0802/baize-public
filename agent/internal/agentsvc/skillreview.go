@@ -199,6 +199,20 @@ func scoreTokens(text string) map[string]int {
 	return toks
 }
 
+// attachSkills 自动挂技能：按关键词匹配候选技能，命中则把技能名（slug）拼进任务提示前缀。
+// 无命中返回原文。会话历史仍存用户原文，这里只影响发给模型的 prompt。
+func attachSkills(s *Service, text string) string {
+	ms := s.MatchSkills(text, 5)
+	if len(ms) == 0 {
+		return text
+	}
+	names := make([]string, 0, len(ms))
+	for _, m := range ms {
+		names = append(names, m.Name+"（"+m.Slug+"）")
+	}
+	return "【参考技能】"+strings.Join(names, "、")+"\n\n"+text
+}
+
 // ReviewSkill 复盘提炼：把一次成功任务的步骤蒸馏成技能正文（markdown）。
 // 只产正文不落盘——落盘走 SkillManager，与白泽自己建技能同一条路。
 func (s *Service) ReviewSkill(task string) (string, error) {

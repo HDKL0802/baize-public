@@ -4,6 +4,7 @@
 #
 # 安装或升级（推荐：一条命令搞定，可重复执行）：
 #   curl -fsSL https://baize.wydhd.fun/nas/install.sh | sudo bash
+# 国内镜像（GitHub Pages 不稳定时）：https://hdkl0037.gitee.io/baize-public/nas/install.sh
 #
 # 装完之后就用短命令（脚本会把自己装到 /usr/local/bin/baize-nas）：
 #   baize-nas status | logs -f | restart | stop | start | rollback | uninstall

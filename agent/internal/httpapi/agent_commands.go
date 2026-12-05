@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"strconv"
 	"fmt"
 	"net/http"
 	"sort"
@@ -73,6 +74,11 @@ func (s *Server) buildCommands() *slash.Registry {
 		Name: "compact", Category: cmdCatData,
 		Help:    "整理长期记忆里的重复条目（每组只留最新一条）",
 		Handler: s.cmdCompact,
+	})
+	reg.Register(slash.Spec{
+		Name: "goal", Category: cmdCatData,
+		Help:    "立一个持续目标：/goal <标题> [max=N]；推进走「目标」页或 POST /api/agent/goals/{id}/advance",
+		Handler: s.cmdGoal,
 	})
 	reg.Register(slash.Spec{
 		Name: "checkpoint", Category: cmdCatData,
@@ -314,3 +320,43 @@ func humanBytes(n int64) string {
 	}
 	return fmt.Sprintf("%.1f %cB", float64(n)/float64(div), "KMGTPE"[exp])
 }
+// cmdGoal 立持续目标：/goal <标题> [max=N]
+func (s *Server) cmdGoal(ctx context.Context, args, raw string) (slash.Result, error) {
+	title := strings.TrimSpace(args)
+	maxRuns := 0
+	if i := strings.Index(title, " max="); i > 0 {
+		if v, err := strconv.Atoi(strings.TrimSpace(title[i+4:])); err == nil && v > 0 {
+			maxRuns = v
+			title = strings.TrimSpace(title[:i])
+		}
+	}
+	if title == "" {
+		return slash.Result{Reply: "用法：/goal <目标一句话>", Name: "goal"}, nil
+	}
+	if s.agent == nil {
+		return slash.Result{Reply: "后端未连接，立不了目标", Name: "goal"}, nil
+	}
+	g, err := s.agent.CreateGoal(title, maxRuns)
+	if err != nil {
+		return slash.Result{Reply: "立目标失败：" + err.Error(), Name: "goal"}, nil
+	}
+	hint := "推进：到「目标」页点推进，或 POST /api/agent/goals/" + g.ID + "/advance"
+	if maxRuns > 0 {
+		hint = "最多推进 " + strconv.Itoa(maxRuns) + " 次自动收尾；" + hint
+	}
+	return slash.Result{Reply: "目标已立：" + g.Title + "\nID " + g.ID + "（" + goalStatusText(g.Status) + "）\n" + hint, Name: "goal"}, nil
+}
+
+// goalStatusText 状态人话
+func goalStatusText(st string) string {
+	switch st {
+	case "active":
+		return "推进中"
+	case "paused":
+		return "已暂停"
+	case "done":
+		return "已完成"
+	}
+	return st
+}
+

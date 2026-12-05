@@ -229,6 +229,80 @@ func (s *Server) registerAgent(mux *http.ServeMux) {
 		writeJSON(w, http.StatusOK, map[string]any{"stats": a.ModelStats()})
 	}))
 
+	// 持续目标循环（/goal）
+	mux.HandleFunc("GET /api/agent/goals", s.api(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]any{"goals": a.Goals()})
+	}))
+
+	mux.HandleFunc("POST /api/agent/goals", s.api(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Title   string `json:"title"`
+			MaxRuns int    `json:"maxRuns"`
+		}
+		if err := decodeBody(r, &req); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		g, err := a.CreateGoal(req.Title, req.MaxRuns)
+		if err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, g)
+	}))
+
+	mux.HandleFunc("GET /api/agent/goals/{id}", s.api(func(w http.ResponseWriter, r *http.Request) {
+		g, err := a.GetGoal(r.PathValue("id"))
+		if err != nil {
+			writeErr(w, http.StatusNotFound, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, g)
+	}))
+
+	mux.HandleFunc("POST /api/agent/goals/{id}/advance", s.api(func(w http.ResponseWriter, r *http.Request) {
+		if req := r.URL.Query().Get("wait"); req == "" || req == "1" {
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+			defer cancel()
+			reply, err := a.AdvanceGoal(ctx, r.PathValue("id"))
+			if err != nil {
+				writeJSON(w, http.StatusOK, map[string]any{"error": err.Error()})
+				return
+			}
+			writeJSON(w, http.StatusOK, map[string]any{"reply": reply})
+			return
+		}
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+			defer cancel()
+			_, _ = a.AdvanceGoal(ctx, r.PathValue("id"))
+		}()
+		writeJSON(w, http.StatusAccepted, map[string]any{"started": true})
+	}))
+
+	mux.HandleFunc("POST /api/agent/goals/{id}/status", s.api(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Status string `json:"status"`
+		}
+		if err := decodeBody(r, &req); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		if err := a.SetGoalStatus(r.PathValue("id"), req.Status); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	}))
+
+	mux.HandleFunc("DELETE /api/agent/goals/{id}", s.api(func(w http.ResponseWriter, r *http.Request) {
+		if err := a.DeleteGoal(r.PathValue("id")); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	}))
+
 	// 记忆检索。参数：
 	//   q           查询词（空 = 要"最近入库的"，不卡任何阈值）
 	//   limit       条数（默认 8）

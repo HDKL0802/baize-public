@@ -5,7 +5,9 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
+	"time"
 
 	"baize/internal/agentsvc"
 	"baize/internal/cron"
@@ -379,4 +381,106 @@ func (s *Server) skillsExists(slug string) bool {
 		}
 	}
 	return false
+}
+
+// registerSkillReview 技能自动复盘闭环接口（item 20）：
+//   - POST /api/agent/skills/usage      记录一次技能调用（slug/task/outcome）
+//   - GET  /api/agent/skills/usage      调用记录（新的在前）
+//   - GET  /api/agent/skills/match     关键词匹配候选技能（?task=&limit=）
+//   - POST /api/agent/skills/review    复盘提炼：任务 → 技能正文（可指定 slug 追加改写）
+func (s *Server) registerSkillReview(mux *http.ServeMux) {
+	if s.agent == nil {
+		return
+	}
+	a := s.agent
+
+	mux.HandleFunc("POST /api/agent/skills/usage", s.api(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Slug    string `json:"slug"`
+			Task    string `json:"task"`
+			Outcome string `json:"outcome"`
+		}
+		if err := decodeBody(r, &req); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		if err := a.RecordSkillUsage(req.Slug, req.Task, req.Outcome); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"recorded": true, "slug": req.Slug})
+	}))
+
+	mux.HandleFunc("GET /api/agent/skills/usage", s.api(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]any{"usages": a.SkillUsages()})
+	}))
+
+	mux.HandleFunc("GET /api/agent/skills/match", s.api(func(w http.ResponseWriter, r *http.Request) {
+		task := r.URL.Query().Get("task")
+		limit := 5
+		if v := r.URL.Query().Get("limit"); v != "" {
+			if n, err := strconv.Atoi(v); err == nil && n > 0 {
+				limit = n
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"matches": a.MatchSkills(task, limit)})
+	}))
+
+	mux.HandleFunc("POST /api/agent/skills/review", s.api(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Task string `json:"task"`
+			Slug string `json:"slug"` // 可选：给了且技能存在 → 追加改写该技能；否则新建复盘技能
+		}
+		if err := decodeBody(r, &req); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		m := a.SkillManager()
+		if m == nil {
+			writeErr(w, http.StatusServiceUnavailable, "技能库没启用")
+			return
+		}
+		body, err := a.ReviewSkill(req.Task)
+		if err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+
+		slug := strings.TrimSpace(req.Slug)
+		if slug != "" {
+			// 追加改写：保住原 front-matter，正文末尾接复盘产物
+			var found *skills.Skill
+			for _, sk := range a.Skills() {
+				if skillSlug(sk) == slug {
+					cp := sk
+					found = &cp
+					break
+				}
+			}
+			if found == nil {
+				writeErr(w, http.StatusNotFound, "找不到技能："+slug)
+				return
+			}
+			raw, err := os.ReadFile(found.Path)
+			if err != nil {
+				writeErr(w, http.StatusInternalServerError, "读取 SKILL.md 失败："+err.Error())
+				return
+			}
+			next := strings.TrimRight(string(raw), "\n") + "\n\n---\n\n（复盘于 " + time.Now().Format("2006-01-02") + "）\n\n" + body + "\n"
+			if _, err := m.Edit(slug, next); err != nil {
+				writeErr(w, http.StatusInternalServerError, err.Error())
+				return
+			}
+			writeJSON(w, http.StatusOK, map[string]any{"updated": true, "slug": slug, "bytes": len(next)})
+			return
+		}
+
+		// 新建复盘技能：目录名 review-<日期>-<序号>，ASCII 白名
+		slug = "review-" + time.Now().Format("20060102") + "-" + agentsvc.RandomSuffix(3)
+		if _, err := m.Create(slug, "复盘", body); err != nil {
+			writeErr(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"created": true, "slug": slug, "bytes": len(body)})
+	}))
 }

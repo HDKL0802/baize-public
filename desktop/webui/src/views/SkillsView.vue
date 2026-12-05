@@ -112,6 +112,38 @@ async function removeSkill(s) {
   toast('已归档技能 ' + s.name, 'ok');
 }
 
+/* ---------- 复盘提炼（item 20） ---------- */
+const reviewTask = ref('');
+const reviewBody = ref('');
+const reviewBusy = ref(false);
+const reviewSaving = ref(false);
+
+async function doReview() {
+  const task = reviewTask.value.trim();
+  if (!task) { toast('先写一句任务描述（这次任务干了什么、怎么干的）', 'err'); return; }
+  reviewBusy.value = true;
+  reviewBody.value = '';
+  const r = await API.post('/api/agent/skills/review', { task });
+  reviewBusy.value = false;
+  if (!r.ok) { toast(r.error || '复盘失败', 'err'); return; }
+  reviewBody.value = r.data && r.data.body || '';
+  if (!reviewBody.value) { toast('复盘没有产出内容', 'err'); return; }
+  toast('复盘完成，可保存为新技能', 'ok');
+}
+
+async function saveReview() {
+  if (!reviewBody.value) return;
+  reviewSaving.value = true;
+  const name = '复盘-' + new Date().toISOString().slice(0, 10);
+  const r = await API.post('/api/agent/skills', { action: 'create', name, category: '复盘', content: reviewBody.value });
+  reviewSaving.value = false;
+  if (!r.ok) { toast(r.error || '保存失败', 'err'); return; }
+  toast('已沉淀为新技能（分类：复盘）', 'ok');
+  reviewBody.value = '';
+  reviewTask.value = '';
+  await load();
+}
+
 onMounted(load);
 </script>
 
@@ -133,6 +165,21 @@ onMounted(load);
       <div class="sk-stat"><span class="sk-v">{{ categories }}</span><span class="sk-l">分类</span></div>
       <div class="sk-stat"><span class="sk-v">{{ totalTokens }}</span><span class="sk-l">正文 token 合计</span></div>
     </div>
+
+    <section class="bz-card sk-review">
+      <div class="sk-form-head">
+        <h2 class="sk-form-title">复盘提炼</h2>
+        <span class="sk-note">把一次成功任务的步骤蒸馏成新技能（白泽自己复盘，item 20）</span>
+      </div>
+      <label class="sk-field"><span>任务描述（这次干了什么、怎么干的）</span>
+        <NInput v-model:value="reviewTask" type="textarea" size="small" :autosize="{ minRows: 2, maxRows: 5 }" placeholder="例：把 30 个 CSV 合并去重、按月份透视、导出 Excel" />
+      </label>
+      <div class="sk-form-foot">
+        <NButton size="small" type="primary" :loading="reviewBusy" :disabled="!reviewTask.trim()" @click="doReview">复盘提炼</NButton>
+        <NButton size="small" :loading="reviewSaving" :disabled="!reviewBody" @click="saveReview">保存为新技能</NButton>
+      </div>
+      <pre v-if="reviewBody" class="sk-review-body">{{ reviewBody }}</pre>
+    </section>
 
     <section v-if="editor" class="bz-card sk-form">
       <div class="sk-form-head">
@@ -224,4 +271,6 @@ onMounted(load);
   .sk-item { flex-direction: column; }
   .sk-item-actions { flex-direction: row; }
 }
+
+.sk-review-body { margin-top: 10px; max-height: 320px; overflow: auto; background: var(--bz-bg-2, #14171c); border: 1px solid var(--bz-line, #2a2f38); border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
 </style>

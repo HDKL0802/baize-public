@@ -3,10 +3,10 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
 
 export const NAV = [
-  { title: '核心', ids: ['chat', 'devices', 'tasks', 'files', 'browser'] },
+  { title: '核心', ids: ['chat', 'conversations', 'devices', 'tasks', 'files', 'browser'] },
   { title: '知识', ids: ['kb', 'memory', 'activity'] },
   { title: '协作', ids: ['accounts', 'conflicts'] },
-  { title: '能力', ids: ['providers', 'mcp', 'channels', 'external', 'skills', 'plugins', 'persona', 'cron'] },
+  { title: '能力', ids: ['providers', 'models', 'mcp', 'channels', 'external', 'skills', 'plugins', 'persona', 'cron'] },
   { title: '系统', ids: ['observe', 'backup', 'settings'] },
 ];
 
@@ -18,6 +18,7 @@ export const VIEW_META = {
   channels: '频道', skills: '技能', plugins: '插件市场', persona: '人设',
   cron: '定时任务', backup: '备份与恢复', activity: '活动追踪', observe: '可观测性',
   accounts: '账号与共享', conflicts: '冲突协商',
+  conversations: '会话', models: '模型雷达',
 };
 
 // 已实装的页面 → 组件（其余先走占位，避免整页空白）
@@ -42,6 +43,8 @@ import ObservabilityView from './views/ObservabilityView.vue';
 import FilesView from './views/FilesView.vue';
 import KnowledgeView from './views/KnowledgeView.vue';
 import BrowserView from './views/BrowserView.vue';
+import ConversationsView from './views/ConversationsView.vue';
+import ModelsView from './views/ModelsView.vue';
 import PlaceholderView from './views/PlaceholderView.vue';
 
 function lazyView(name) {
@@ -53,7 +56,7 @@ function lazyView(name) {
     providers: ProvidersView, external: ExternalView, channels: ChannelsView,
     skills: SkillsView, plugins: PluginsView, persona: PersonaView,
     backup: BackupView, observe: ObservabilityView, files: FilesView, kb: KnowledgeView,
-    browser: BrowserView,
+    browser: BrowserView, conversations: ConversationsView, models: ModelsView,
   };
   return map[name] || PlaceholderView;
 }

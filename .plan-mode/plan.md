@@ -1,38 +1,35 @@
-# 白泽大功能包 0.8.5：本轮=删头像区 + 双引擎第一刀
+# 白泽 0.8.6：主子对话第一刀（方向④首切片）
 
 ## 目标
-按用户 m03608 五方向，本轮先落两块：③删侧栏品牌区（App.vue）；②双引擎第一刀=桌面端本地引擎（spawn bzcore）+ 代理目标可切换 + 顶栏引擎指示 + 连接时同步快照。主子对话/评分图/多引擎 P2P/手机轻量引擎排下一轮。
+m03608 方向④：主对话绑强多模态 Agent，子对话按方向派单，模型适合度雷达图。本轮做后端会话层+派单+模型统计 API，前端会话视图+雷达图页。多引擎 P2P/手机轻量引擎仍排后面。
 
 ## 步骤
-1. 版本号 0.8.3→0.8.4 已发（上一轮）；本轮 0.8.4→0.8.5：desktop/device_windows.go:37、agent 5 处 Go 常量 + RELEASE_NOTES。
-2. 删头像区：App.vue 删 bz-brand（白泽/个人智能体），CSS 同步收窄。
-3. 双引擎核心：desktop/engine.go——EngineMode(auto/remote/local)、探测本地 bzcore（exe 同级 bzcore.exe 或 core/bin）、spawn 子进程（--addr 127.0.0.1:8788 --data <桌面数据目录>/engine-data）、健康检查 8s、失败回退远程。
-4. 代理可切换：/api/be/* 按 EngineMode 路由（remote=原逻辑；local=127.0.0.1:8788；auto=本地活着用本地否则远程）。
-5. 顶栏指示：App.vue 顶栏加引擎徽标（本地引擎/远程后端/自动），conn.js 加 pollEngine（GET /api/local/engine）。
-6. 设置页：webui SettingsView 加「引擎模式」切换（GET/POST /api/local/engine）。
-7. 同步快照：本地引擎连接时拉 /api/skills、/api/providers、/api/mcp 与远程比对，差异写日志（不做自动合并，避免覆盖）。
-8. 验证：go build + go test desktop；webui 构建；真机桌面跑（本地引擎 spawn、切换、断开后端仍可跑任务）。
-9. 打包发布：build.ps1 → setup.exe；commit 推 origin+public；tag backend/desktop-v0.8.5；三件套归档；交接文档。
+1. agentsvc/conversations.go（新）：Conversation{ID,Direction,Title,ParentID,CreatedAt,Messages[]} 存储（内存+dataDir/conversations.json 落盘，原子写）；API：GET/POST /api/agent/conversations、GET /api/agent/conversations/{id}、POST .../message（追加用户消息→a.Run(goal=text, recipe=direction)→追加助手回复）。主对话=内置一条 direction=主 的会话。
+2. agentsvc/models.go（新）：ModelStats 从 runs.Store 聚合 (provider/model → 次数/成功率/平均步数/平均耗时/平均token/覆盖方向数)；GET /api/agent/models/stats。
+3. 前端 ConversationsView.vue：左列会话（主对话置顶，方向标签色块），右侧消息流+输入框；「派单」按钮选方向→新建子会话并把当前消息作为 goal 派过去（POST conversations + message）。router.js 加路由。
+4. 前端 ModelsView.vue：每模型一张八边形雷达图（原生 canvas，维度=成功率/速度/步数效率/token效率/工具密度/方向覆盖），下方明细表。
+5. 版本 0.8.5→0.8.6：device_windows.go:37、agent Version、RELEASE_NOTES。
+6. 验证：go build/test（agent+desktop）；vite 构建；真机虚拟屏跑一遍（建子会话→派单→出回复；雷达图有数据）。
+7. 发布：build-installer.ps1 → setup.exe；commit 推双仓；tag backend/desktop-v0.8.6；归档；交接文档。
 
 ## 验收检查
-
-- C1: 头像区已删
-  run: Select-String -Path 'D:\xm\白泽智能体\desktop\webui\src\App.vue' -Pattern 'bz-brand|个人智能体'
-  expect: 0 命中
-- C2: 桌面构建通过
-  run: powershell -File D:\xm\白泽智能体\desktop\build.ps1
-  expect: OK -> desktop\bin\baize-desktop.exe
-- C3: 本地引擎可 spawn
-  run: desktop\bin\baize-desktop.exe --engine-mode local（真机跑，看 desktop.log）
-  expect: 日志含「本地引擎已启动」，GET /api/local/engine 返回 mode=local
-- C4: 双端测试
-  run: cd D:\xm\白泽智能体\desktop; go test ./...
-  expect: ok（新增 engine_test.go 覆盖模式切换）
-- C5: 推送+tag
-  run: git push origin main; git push origin v0.8.5（双仓）
+- C1: 会话 API 通
+  run: curl POST /api/agent/conversations {direction:汇编,title:测试} → GET list 含新会话
+  expect: 201/200 且 list 含 direction=汇编
+- C2: 派单出回复
+  run: POST conversations/{id}/message {text:列出当前目录} → result.text 非空
+  expect: 消息流含 user+assistant 两条
+- C3: 模型统计
+  run: GET /api/agent/models/stats → 每个 provider 一条统计
+  expect: JSON 数组非空
+- C4: go test
+  run: cd agent; go test ./internal/agentsvc ./internal/httpapi
+  expect: ok
+- C5: 双仓推送+tag
+  run: git push origin main; git push origin v0.8.6（双仓）
   expect: exit 0
 
 ## 风险
-- 本地引擎与远程后端同时在线时数据分叉 → 只同步快照+日志提示，不自动合并（避免覆盖用户数据）。
-- bzcore.exe 需随桌面分发（build.ps1 拷贝 core/bin/bzcore.exe 到 bin/），体积 +20MB。
-- 0.8.5 未含主子对话/评分图/P2P，用户已知（分轮交付）。
+- 会话存储落盘 JSON：并发写用锁+原子替换，避免半写文件。
+- radar 数据初期稀疏（运行少）→ 页面显示「数据积累中」占位，不画空图。
+- 子会话 Run 走同一审批队列，审批体验与主对话一致。

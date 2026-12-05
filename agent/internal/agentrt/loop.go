@@ -147,6 +147,7 @@ func (r *Runner) Run(ctx context.Context, goal string) (RunResult, error) {
 			Meta: map[string]any{
 				"checkpoints": res.Checkpoints, "memoryChunks": res.MemoryChunks,
 				"trace": res.Trace, "errors": res.Errors,
+				"provider": r.cfg.Provider.Name(),
 			},
 		}); err != nil {
 			r.cfg.Logger.Warn("运行记录落库失败", "err", err)

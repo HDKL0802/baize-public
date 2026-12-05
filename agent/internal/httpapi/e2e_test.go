@@ -516,7 +516,7 @@ func TestCreateTaskValidation(t *testing.T) {
 		deviceID string
 		action   string
 	}{
-		{"未知动作", "pc-f", "sys.exec"},
+		{"未知动作", "pc-f", "sys.rmrf"},
 		{"未注册设备", "pc-ghost", "ping"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

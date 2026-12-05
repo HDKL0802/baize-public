@@ -135,6 +135,73 @@ func (s *Server) registerAgent(mux *http.ServeMux) {
 		writeJSON(w, http.StatusOK, detail)
 	}))
 
+	// 会话层（主子对话，m03608 方向④）
+	mux.HandleFunc("GET /api/agent/conversations", s.api(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]any{"conversations": a.Conversations()})
+	}))
+
+	mux.HandleFunc("POST /api/agent/conversations", s.api(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Direction string `json:"direction"`
+			Title     string `json:"title"`
+			ParentID  string `json:"parentId"`
+		}
+		if err := decodeBody(r, &req); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		conv, err := a.CreateConversation(req.Direction, req.Title, req.ParentID)
+		if err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, conv)
+	}))
+
+	mux.HandleFunc("GET /api/agent/conversations/{id}", s.api(func(w http.ResponseWriter, r *http.Request) {
+		conv, err := a.OpenConversation(r.PathValue("id"))
+		if err != nil {
+			writeErr(w, http.StatusNotFound, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, conv)
+	}))
+
+	mux.HandleFunc("POST /api/agent/conversations/{id}/run", s.api(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Text       string `json:"text"`
+			Strictness string `json:"strictness"`
+			Wait       bool   `json:"wait"`
+		}
+		if err := decodeBody(r, &req); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		if req.Wait {
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+			defer cancel()
+			reply, err := a.RunInConversation(ctx, r.PathValue("id"), req.Text, req.Strictness)
+			if err != nil {
+				writeJSON(w, http.StatusOK, map[string]any{"error": err.Error()})
+				return
+			}
+			writeJSON(w, http.StatusOK, map[string]any{"reply": reply})
+			return
+		}
+		// 异步：会话里跑一轮（顶层串行，已有任务在跑时报 409）
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+			defer cancel()
+			_, _ = a.RunInConversation(ctx, r.PathValue("id"), req.Text, req.Strictness)
+		}()
+		writeJSON(w, http.StatusAccepted, map[string]any{"started": true})
+	}))
+
+	// 模型运行统计（雷达图数据源）
+	mux.HandleFunc("GET /api/agent/models/stats", s.api(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]any{"stats": a.ModelStats()})
+	}))
+
 	// 记忆检索。参数：
 	//   q           查询词（空 = 要"最近入库的"，不卡任何阈值）
 	//   limit       条数（默认 8）

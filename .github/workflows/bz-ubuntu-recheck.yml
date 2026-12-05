@@ -1,0 +1,35 @@
+name: bz-ubuntu-recheck
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/bz-ubuntu-recheck.yml'
+
+jobs:
+  ubuntu-recheck:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+      - name: Build backend binary
+        working-directory: core
+        run: go build -o /tmp/baize-backend ./cmd/bzcore
+      - name: Run backend
+        run: |
+          mkdir -p /tmp/bz-recheck-data
+          nohup /tmp/baize-backend --addr 0.0.0.0:8787 --data /tmp/bz-recheck-data > /tmp/bz-recheck.log 2>&1 &
+          sleep 6
+          tail -5 /tmp/bz-recheck.log
+      - name: Verify HTTP
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/)
+          echo "root_http=$code"
+          if [ "$code" != "401" ] && [ "$code" != "200" ]; then
+            echo "HTTP check FAILED: $code"
+            exit 1
+          fi
+          echo "HTTP check PASSED: $code"

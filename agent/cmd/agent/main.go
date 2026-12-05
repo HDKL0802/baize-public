@@ -39,7 +39,7 @@ import (
 	"baize/internal/tools"
 )
 
-const version = "0.8.6"
+const version = "0.8.7"
 
 func main() {
 	if len(os.Args) < 2 {

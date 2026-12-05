@@ -68,3 +68,6 @@ desktop.ini
 .gocache/
 .gotmp/
 .tmp-*.ps1
+
+# 遗留临时脚本
+.*.ps1

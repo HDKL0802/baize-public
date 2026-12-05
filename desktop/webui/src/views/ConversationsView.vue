@@ -15,6 +15,30 @@ const boxRef = ref(null);
 
 const activeMsgs = computed(() => (active.value && active.value.messages) || []);
 
+// 会话树：主对话置顶，其余按 parentId 挂主对话下（0.8.7 起列表即树）
+const tree = computed(() => {
+  const main = list.value.filter(c => !c.parentId);
+  const kids = list.value.filter(c => c.parentId);
+  return { main, kids };
+});
+
+async function feedToMain(childId) {
+  const r = await API.post('/api/agent/conversations/conv-main/feed', { childId });
+  if (!r.ok) { alert('回传失败：' + (r.error || '未知错误')); return; }
+  await refreshList();
+  if (activeId.value === 'conv-main') open('conv-main');
+}
+
+async function deleteConv(id) {
+  if (!window.confirm('删除这个会话？子会话会挂回主对话。')) return;
+  const r = await API.call('/api/agent/conversations/' + id, 'DELETE');
+  if (!r.ok) { alert('删除失败：' + (r.error || '未知错误')); return; }
+  if (activeId.value === id) activeId.value = '';
+  await refreshList();
+  if (!activeId.value && list.value.length) open(list.value[0].id);
+  else if (active.value) open(activeId.value);
+}
+
 function nowText() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
   return p(d.getHours()) + ':' + p(d.getMinutes());
@@ -87,15 +111,28 @@ onMounted(refreshList);
     <aside class="conv-list">
       <div class="conv-list-head">会话</div>
       <div
-        v-for="c in list"
+        v-for="c in tree.main"
         :key="c.id"
-        class="conv-item"
+        class="conv-item main"
         :class="{ on: c.id === activeId }"
         @click="open(c.id)"
       >
         <span class="conv-dir">{{ c.direction }}</span>
         <span class="conv-title">{{ c.title || c.direction }}</span>
         <span class="conv-count">{{ c.messageCount || 0 }}</span>
+      </div>
+      <div
+        v-for="c in tree.kids"
+        :key="c.id"
+        class="conv-item child"
+        :class="{ on: c.id === activeId }"
+        @click="open(c.id)"
+      >
+        <span class="conv-dir">{{ c.direction }}</span>
+        <span class="conv-title">{{ c.title || c.direction }}</span>
+        <span class="conv-count">{{ c.messageCount || 0 }}</span>
+        <NButton size="tiny" :disabled="!(c.messageCount > 0)" @click.stop="feedToMain(c.id)">回传</NButton>
+        <NButton size="tiny" quaternary @click.stop="deleteConv(c.id)">删</NButton>
       </div>
       <div class="conv-new">
         <NInput v-model:value="newDir" placeholder="方向（如：汇编）" size="small" />
@@ -116,8 +153,9 @@ onMounted(refreshList);
           v-for="(m, i) in activeMsgs"
           :key="i"
           class="msg"
-          :class="[m.role, { err: m.error }]"
+          :class="[m.role, { err: m.error, feed: m.isFeed }]"
         >
+          <span v-if="m.isFeed" class="feed-tag">{{ m.direction }}</span>
           <div class="msg-text">{{ m.text }}</div>
         </div>
       </div>
@@ -151,6 +189,14 @@ onMounted(refreshList);
 }
 .conv-item:hover { background: var(--bz-hover, #f5f5f5); }
 .conv-item.on { background: var(--bz-hover, #eef3ff); }
+.conv-item.main { font-weight: 600; }
+.conv-item.child { padding-left: 20px; }
+.conv-item .n-button { flex: none; }
+.feed-tag {
+  flex: none; font-size: 10px; color: #fff; background: var(--bz-accent, #3b6cff);
+  border-radius: 3px; padding: 0 4px; margin-bottom: 3px; display: inline-block;
+}
+.msg.feed { border-left: 3px solid var(--bz-accent, #3b6cff); }
 .conv-dir {
   flex: none; font-size: 11px; color: var(--bz-muted, #888);
   border: 1px solid var(--bz-line, #e2e2e2); border-radius: 4px; padding: 0 4px;

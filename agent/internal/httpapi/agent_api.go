@@ -167,6 +167,33 @@ func (s *Server) registerAgent(mux *http.ServeMux) {
 		writeJSON(w, http.StatusOK, conv)
 	}))
 
+	mux.HandleFunc("GET /api/agent/conversations/{id}/children", s.api(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, map[string]any{"conversations": a.ChildrenOf(r.PathValue("id"))})
+	}))
+
+	mux.HandleFunc("POST /api/agent/conversations/{id}/feed", s.api(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			ChildID string `json:"childId"`
+		}
+		if err := decodeBody(r, &req); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		if err := a.FeedToParent(r.PathValue("id"), req.ChildID); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	}))
+
+	mux.HandleFunc("DELETE /api/agent/conversations/{id}", s.api(func(w http.ResponseWriter, r *http.Request) {
+		if err := a.DeleteConversation(r.PathValue("id")); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"ok": true})
+	}))
+
 	mux.HandleFunc("POST /api/agent/conversations/{id}/run", s.api(func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			Text       string `json:"text"`

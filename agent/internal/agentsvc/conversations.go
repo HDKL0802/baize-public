@@ -36,6 +36,7 @@ type ConversationMessage struct {
 	Text      string `json:"text"`
 	RunID     string `json:"runId,omitempty"`
 	Direction string `json:"direction,omitempty"`
+	IsFeed    bool   `json:"isFeed,omitempty"` // 回传消息（子会话结果汇入主对话）
 	CreatedAt int64  `json:"createdAt"`
 }
 
@@ -142,6 +143,103 @@ func (s *Service) appendConvMessage(convID, role, text, direction, runID string)
 		return nil
 	}
 	return fmt.Errorf("会话不存在：%s", convID)
+}
+
+// ChildrenOf 列出某会话的直接子会话（消息体不带，列表轻）
+func (s *Service) ChildrenOf(parentID string) []Conversation {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	convs := s.loadConversations()
+	out := make([]Conversation, 0)
+	for _, c := range convs {
+		if c.ParentID == parentID {
+			c.Messages = nil
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// FeedToParent 把子会话的最新助手回复「回传」进父会话（主对话）。
+// 主 Agent 由此看到各方向子会话的产出，形成主→子→主闭环。
+func (s *Service) FeedToParent(parentID, childID string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	convs := s.loadConversations()
+	var parent, child *Conversation
+	for i := range convs {
+		switch convs[i].ID {
+		case parentID:
+			cc := convs[i]
+			parent = &cc
+		case childID:
+			cc := convs[i]
+			child = &cc
+		}
+	}
+	if parent == nil {
+		return fmt.Errorf("父会话不存在：%s", parentID)
+	}
+	if child == nil {
+		return fmt.Errorf("子会话不存在：%s", childID)
+	}
+	var lastText string
+	for i := len(child.Messages) - 1; i >= 0; i-- {
+		if child.Messages[i].Role == "assistant" && child.Messages[i].Text != "" {
+			lastText = child.Messages[i].Text
+			break
+		}
+	}
+	if lastText == "" {
+		return fmt.Errorf("子会话还没有助手回复，先跑一轮再回传")
+	}
+	if len(lastText) > 800 {
+		lastText = lastText[:800] + "…"
+	}
+	msg := ConversationMessage{
+		Role: "assistant", Direction: child.Direction, IsFeed: true,
+		Text: fmt.Sprintf("【回传·%s】%s\n%s", child.Direction, child.Title, lastText),
+		CreatedAt: time.Now().UnixMilli(),
+	}
+	convs = appendConvMessageLocked(convs, parent.ID, msg)
+	s.saveConversationsLocked(convs)
+	return nil
+}
+
+// appendConvMessageLocked 追加消息（调用方持锁）
+func appendConvMessageLocked(convs []Conversation, convID string, msg ConversationMessage) []Conversation {
+	for i := range convs {
+		if convs[i].ID != convID {
+			continue
+		}
+		convs[i].Messages = append(convs[i].Messages, msg)
+		convs[i].MessageCount = len(convs[i].Messages)
+		convs[i].UpdatedAt = msg.CreatedAt
+		return convs
+	}
+	return convs
+}
+
+// DeleteConversation 删除会话；主对话不可删；被删会话的子会话挂回主对话。
+func (s *Service) DeleteConversation(id string) error {
+	if id == "conv-main" {
+		return fmt.Errorf("主对话不可删除")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	convs := s.loadConversations()
+	out := convs[:0]
+	for _, c := range convs {
+		if c.ID == id {
+			continue
+		}
+		if c.ParentID == id {
+			c.ParentID = "conv-main"
+		}
+		out = append(out, c)
+	}
+	s.saveConversationsLocked(out)
+	return nil
 }
 
 // RunInConversation 在指定会话里跑一轮：用户消息 → agent 运行 → 助手回复落会话。

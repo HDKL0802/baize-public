@@ -128,16 +128,22 @@ const ICON_PATHS = {
   settings: ['M4 7.5h16', 'M4 16.5h16', 'M8 4.5v6', 'M16 13.5v6'],
 };
 function iconPaths(id) { return ICON_PATHS[id] || ['M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Z']; }
+
+// 双引擎徽标：本地引擎活着=「本地引擎」绿点；否则按模式显示远程后端/自动
+const engineBadgeText = computed(() => {
+  if (conn.engineLocalAlive) return '本地引擎';
+  return conn.engineMode === 'remote' ? '远程后端' : '自动·后端';
+});
+const engineBadgeTitle = computed(() => {
+  if (conn.engineLocalAlive) return '任务跑在本机引擎（不开 NAS 后端也能跑）';
+  return '当前连远程后端（设置页可切换引擎模式）';
+});
 </script>
 
 <template>
   <NConfigProvider :theme="themeRef" :theme-overrides="themeOverrides" class="bz-provider">
     <div class="bz-layout" :class="{ mini: conn.mini }">
       <aside class="bz-sidebar">
-        <div class="bz-brand">
-          <div class="bz-brand-text"><b>白泽</b><span>个人智能体</span></div>
-        </div>
-
         <nav class="bz-nav">
           <template v-for="g in NAV" :key="g.title">
             <div class="bz-nav-grp">{{ g.title }}</div>
@@ -170,8 +176,6 @@ function iconPaths(id) { return ICON_PATHS[id] || ['M12 4.5a7.5 7.5 0 1 0 0 15 7
       <main class="bz-main">
         <header class="bz-topbar">
           <div class="bz-crumb">
-            <span class="bz-crumb-brand">白泽</span>
-            <span class="bz-crumb-sep">/</span>
             <b>{{ currentTitle }}</b>
           </div>
           <div class="bz-topbar-right">
@@ -183,6 +187,10 @@ function iconPaths(id) { return ICON_PATHS[id] || ['M12 4.5a7.5 7.5 0 1 0 0 15 7
             >
               <i class="bz-chip-dot"></i>{{ pendingCount }} 待审批
             </button>
+            <!-- 双引擎徽标：本地引擎活着=绿点+「本地引擎」，否则远程后端 -->
+            <span class="bz-engine-badge" :title="engineBadgeTitle">
+              <i class="bz-engine-dot" :class="{ on: conn.engineLocalAlive }"></i>{{ engineBadgeText }}
+            </span>
             <span class="bz-clock">{{ conn.clock }}</span>
           </div>
         </header>
@@ -236,9 +244,14 @@ body {
   width: 236px; min-width: 236px; display: flex; flex-direction: column;
   background: var(--bg-elev); border-right: 1px solid var(--line);
 }
-.bz-brand { height: 64px; display: flex; align-items: center; padding: 0 16px; }
-.bz-brand-text b { display: block; font-size: 14px; font-weight: 600; line-height: 1.35; }
-.bz-brand-text span { font-size: 11px; color: var(--fg-3); letter-spacing: .08em; }
+/* 引擎徽标（双引擎：本地引擎/远程后端/自动） */
+.bz-engine-badge {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px;
+  border: 1px solid var(--line); border-radius: 2px; font-size: 11px; color: var(--fg-2);
+  font-family: var(--mono); flex: none; white-space: nowrap;
+}
+.bz-engine-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-3); flex: none; }
+.bz-engine-dot.on { background: var(--ok); }
 
 /* 导航 */
 .bz-nav { flex: 1; overflow-y: auto; padding: 0 10px 12px; }

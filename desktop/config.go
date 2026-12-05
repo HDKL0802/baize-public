@@ -60,6 +60,11 @@ type Config struct {
 	// Theme 界面主题：light / dark / system（默认 system = 跟随系统）
 	Theme string `json:"theme,omitempty"`
 
+	// EngineMode 双引擎模式：auto=本地引擎活着用它否则远程；remote=强制远程；local=强制本地（默认 auto）
+	EngineMode string `json:"engineMode,omitempty"`
+	// EngineToken 本地引擎令牌（首次生成随机串，只在本层用，不下发网页）
+	EngineToken string `json:"engineToken,omitempty"`
+
 	// SubtitleLang 实时字幕的**译文**目标语言：zh / en（默认 zh）
 	SubtitleLang string `json:"subtitleLang,omitempty"`
 	// SubtitleHideSource 实时字幕是否**不显示**原文（默认 false = 原文+译文都显示）

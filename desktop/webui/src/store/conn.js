@@ -12,6 +12,9 @@ export const useConnStore = defineStore('conn', {
     pendingCount: 0,
     mini: false,
     clock: '--:--',
+    // 双引擎：mode=auto/remote/local，localAlive=本机引擎活着
+    engineMode: 'auto',
+    engineLocalAlive: false,
     // 审批弹窗队列（kind: 'agent'|'task', it, total）
     approvals: [],
   }),
@@ -23,13 +26,15 @@ export const useConnStore = defineStore('conn', {
       this._tState = setInterval(() => this.pollState(), 12000);
       this._tApprove = setInterval(() => this.pollApprovals(), 4000);
       this._tMini = setInterval(() => this.pollMini(), 2500);
+      this._tEngine = setInterval(() => this.pollEngine(), 8000);
       this.pollConn();
       this.pollState();
       this.pollApprovals();
       this.pollMini();
+      this.pollEngine();
     },
     stop() {
-      for (const k of ['_tClock', '_tConn', '_tState', '_tApprove', '_tMini']) {
+      for (const k of ['_tClock', '_tConn', '_tState', '_tApprove', '_tMini', '_tEngine']) {
         if (this[k]) clearInterval(this[k]);
         this[k] = null;
       }
@@ -79,6 +84,22 @@ export const useConnStore = defineStore('conn', {
       try { r = await (await fetch('/api/local/ball/mini')).json(); } catch (e) { r = {}; }
       this.mini = !!(r && r.mini);
     },
+    // 双引擎状态（本机引擎是否活着 + 当前模式）
+    async pollEngine() {
+      let r = {};
+      try { r = await (await fetch('/api/local/engine')).json(); } catch (e) { r = {}; }
+      if (r && r.ok) {
+        this.engineMode = r.mode || 'auto';
+        this.engineLocalAlive = !!r.localAlive;
+      }
+    },
+    // 切换引擎模式（设置页调用；返回快照）
+    async setEngineMode(mode) {
+      const r = await API.localPost('/engine', { mode });
+      if (r && r.ok) this.pollEngine();
+      return r;
+    },
+
     // 决策审批（ApprovalModal 调用）
     async decideApproval(kind, id, ok, extra) {
       let r;

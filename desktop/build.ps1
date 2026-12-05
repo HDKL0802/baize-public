@@ -59,11 +59,14 @@ if ($LASTEXITCODE -ne 0) { throw "go build failed" }
 $copies = @(
   @{ Src = (Join-Path $Src "webui\dist"); Dst = (Join-Path $Src "bin\ui") },
   @{ Src = (Join-Path $Src "float\dist"); Dst = (Join-Path $Src "bin\float\dist") },
-  @{ Src = (Join-Path $Src "browser-ext"); Dst = (Join-Path $Src "bin\browser-ext") }
+  @{ Src = (Join-Path $Src "browser-ext"); Dst = (Join-Path $Src "bin\browser-ext") },
+  # dual-engine: ship the local engine next to the exe (findLocalEngine looks here first)
+  @{ Src = (Join-Path $Src "..\core\bin\bzcore.exe"); Dst = (Join-Path $Src "bin\bzcore.exe") }
 )
 foreach ($c in $copies) {
   if (-not (Test-Path $c.Src)) {
     if ($c.Src -like "*browser-ext*") { Write-Host "WARN: missing $($c.Src) - skip Chrome extension" -ForegroundColor Yellow; continue }
+    if ($c.Src -like "*bzcore.exe*") { Write-Host "WARN: missing $($c.Src) - local engine disabled (remote-only mode)" -ForegroundColor Yellow; continue }
     throw "missing source dir: $($c.Src)"
   }
   if (Test-Path $c.Dst) { Remove-Item $c.Dst -Recurse -Force }

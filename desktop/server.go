@@ -164,6 +164,35 @@ func buildHandler() http.Handler {
 		writeJSON(w, http.StatusOK, map[string]any{"ok": true, "device": deviceSnapshot()})
 	})
 
+	// 双引擎：模式读取 / 切换（auto/remote/local），以及本地引擎接入快照
+	mux.HandleFunc("/api/local/engine", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			writeJSON(w, http.StatusOK, map[string]any{
+				"ok": true, "mode": engineModeNow(),
+				"localAlive": localEngineAlive(),
+			})
+		case http.MethodPost:
+			var req struct {
+				Mode string `json:"mode"`
+			}
+			_ = json.NewDecoder(io.LimitReader(r.Body, 1<<12)).Decode(&req)
+			if err := engineModeSet(req.Mode); err != nil {
+				writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": err.Error()})
+				return
+			}
+			// 切到本地（或 auto 且本地活着）时拉一次接入快照（技能/模型/MCP 计数）
+			if req.Mode == engineModeLocal || (req.Mode == engineModeAuto && localEngineAlive()) {
+				snap := engineSnapshot()
+				writeJSON(w, http.StatusOK, map[string]any{"ok": true, "mode": engineModeNow(), "snap": snap})
+				return
+			}
+			writeJSON(w, http.StatusOK, map[string]any{"ok": true, "mode": engineModeNow()})
+		default:
+			writeJSON(w, http.StatusMethodNotAllowed, map[string]any{"ok": false, "error": "只支持 GET/POST"})
+		}
+	})
+
 	// 界面主题：亮 / 暗 / 跟随系统（存档在本地配置，浮窗与手机端同源）
 	mux.HandleFunc("/api/local/theme", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
@@ -329,9 +358,10 @@ func buildHandler() http.Handler {
 }
 
 func proxyBackend(w http.ResponseWriter, r *http.Request) {
-	server, token := getConfig()
-	if strings.TrimSpace(server) == "" {
-		writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "error": "还没配置后端地址（去「设置」里填）"})
+	// 双引擎：按模式解析目标（auto=本地活着用本地，否则远程）
+	server, token, _, err := engineTarget(false)
+	if err != nil {
+		writeJSON(w, http.StatusBadGateway, map[string]any{"ok": false, "error": err.Error()})
 		return
 	}
 	url := strings.TrimRight(server, "/") + r.URL.Path

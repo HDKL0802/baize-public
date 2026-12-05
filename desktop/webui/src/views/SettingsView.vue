@@ -160,7 +160,33 @@ async function applyBackendUpdate() {
   }
 }
 
-onMounted(() => { checkDesktopUpdate(true); checkBackendUpdate(true); });
+/* ---- 双引擎：本地引擎 vs 远程后端（用户 m03608） ---- */
+const engineModeNow = ref('auto');
+const engineLocalAlive = ref(false);
+const engineSnap = ref(null);
+const ENGINE_MODES = [
+  { v: 'auto', label: '自动（本地活着用本地）' },
+  { v: 'remote', label: '远程后端（NAS）' },
+  { v: 'local', label: '本地引擎（本机 bzcore）' },
+];
+async function pollEngine() {
+  const r = await API.localGet('/engine');
+  if (r && r.ok) { engineModeNow.value = r.mode || 'auto'; engineLocalAlive.value = !!r.localAlive; }
+}
+async function setEngineMode(m) {
+  const r = await API.localPost('/engine', { mode: m });
+  if (r && r.ok !== false) {
+    engineModeNow.value = r.mode || m;
+    engineLocalAlive.value = !!r.localAlive;
+    if (r.snap) engineSnap.value = r.snap;
+    toast('引擎模式已切换：' + (ENGINE_MODES.find(x => x.v === m) || {}).label, 'ok');
+    setTimeout(pollEngine, 1200);
+  } else {
+    toast('切换失败：' + ((r && r.error) || '未知'), 'err');
+  }
+}
+
+onMounted(() => { checkDesktopUpdate(true); checkBackendUpdate(true); pollEngine(); });
 </script>
 
 <template>
@@ -189,6 +215,29 @@ onMounted(() => { checkDesktopUpdate(true); checkBackendUpdate(true); });
         <NButton type="primary" @click="saveConfig">保存配置</NButton>
         <NButton @click="testConn">连接测试</NButton>
       </div>
+    </section>
+
+    <section class="bz-card set-sec">
+      <div class="set-sec-head">
+        <h2 class="set-sec-title">引擎模式</h2>
+        <p class="set-sec-desc">双引擎：本地引擎 = 本机跑 bzcore，<b>不开 NAS 后端也能跑任务</b>；自动 = 本地引擎活着就用它，否则连远程后端。切到本地时会拉一次接入快照（技能/模型/MCP 计数），只提示不自动合并，避免覆盖你在远程的改动。</p>
+      </div>
+      <div class="set-rows">
+        <div class="set-row" v-for="m in ENGINE_MODES" :key="m.v">
+          <span class="set-row-label">{{ m.label }}</span>
+          <span class="set-row-value">
+            <NButton size="small" :type="engineModeNow === m.v ? 'primary' : 'default'" :disabled="engineModeNow === m.v" @click="setEngineMode(m.v)">{{ engineModeNow === m.v ? '当前' : '切换' }}</NButton>
+          </span>
+        </div>
+        <div class="set-row">
+          <span class="set-row-label">本地引擎状态</span>
+          <span class="set-row-value set-status" :class="engineLocalAlive ? 'on' : 'off'">
+            <i class="bz-dot" :class="{ on: engineLocalAlive }"></i>{{ engineLocalAlive ? '运行中' : '未运行' }}
+          </span>
+        </div>
+      </div>
+      <p v-if="engineSnap && engineSnap.ok === false" class="set-sec-desc">{{ engineSnap.error }}</p>
+      <p v-if="engineSnap && engineSnap.ok" class="set-sec-desc">接入快照：技能 {{ engineSnap.counts.skills_count || 0 }} · 模型 {{ engineSnap.counts.providers_count || 0 }} · MCP {{ engineSnap.counts.mcp_count || 0 }}</p>
     </section>
 
     <section class="bz-card set-sec">

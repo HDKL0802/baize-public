@@ -181,7 +181,13 @@ func buildHandler() http.Handler {
 				writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": err.Error()})
 				return
 			}
-			// 切到本地（或 auto 且本地活着）时拉一次接入快照（技能/模型/MCP 计数）
+			// 切到本地时先把本地引擎拉起来（不然快照会扑空），再拉一次接入快照（技能/模型/MCP 计数）
+			if req.Mode == engineModeLocal {
+				if err := startLocalEngine(); err != nil {
+					writeJSON(w, http.StatusOK, map[string]any{"ok": false, "error": err.Error(), "mode": engineModeNow()})
+					return
+				}
+			}
 			if req.Mode == engineModeLocal || (req.Mode == engineModeAuto && localEngineAlive()) {
 				snap := engineSnapshot()
 				writeJSON(w, http.StatusOK, map[string]any{"ok": true, "mode": engineModeNow(), "snap": snap})

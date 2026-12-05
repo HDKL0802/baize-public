@@ -1,10 +1,22 @@
 package main
 
 import (
+	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
+
+// TestMain 测试绝不碰真实用户配置：cfgPath 指到本测试进程专属的临时文件。
+// （此前 TestStartLocalEngine 直接 saveConfigLocked 写全局 desktop.json，
+//  把用户后端地址/数据目录/令牌全冲掉——2026-12-05 真机踩坑。）
+func TestMain(m *testing.M) {
+	cfgPath = filepath.Join(os.TempDir(), fmt.Sprintf("bz-engine-test-%d.json", os.Getpid()))
+	code := m.Run()
+	_ = os.Remove(cfgPath)
+	os.Exit(code)
+}
 
 // 双引擎：模式校验 + 远程回退（本地引擎不在测试环境里拉起）
 func TestEngineModeSetValidation(t *testing.T) {

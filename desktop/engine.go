@@ -109,12 +109,17 @@ func localEngineAlive() bool {
 	return resp.StatusCode >= 200 && resp.StatusCode < 300
 }
 
-// startLocalEngine 拉起本机 bzcore 子进程（幂等：已活着就不重复拉）
+// startLocalEngine 拉起本机 bzcore 子进程（幂等：真的活着才不重复拉）
 func startLocalEngine() error {
 	engineMu.Lock()
 	defer engineMu.Unlock()
-	if engineProc != nil && engineProc.Process != nil {
+	if engineProc != nil && engineProc.Process != nil && localEngineAlive() {
 		return nil
+	}
+	// 句柄还在但引擎已死（端口冲突/崩溃秒退）：清掉重拉
+	if engineProc != nil && engineProc.Process != nil {
+		_ = engineProc.Process.Kill()
+		engineProc = nil
 	}
 	exe, err := findLocalEngine()
 	if err != nil {
@@ -135,6 +140,11 @@ func startLocalEngine() error {
 		}
 		time.Sleep(500 * time.Millisecond)
 	}
+	// 15s 没就绪：杀掉清句柄，下次调用能重新拉（不留僵尸句柄）
+	if engineProc != nil && engineProc.Process != nil {
+		_ = engineProc.Process.Kill()
+	}
+	engineProc = nil
 	return fmt.Errorf("本地引擎启动了但 15s 内没就绪（看 %s 的日志）", dataDir)
 }
 

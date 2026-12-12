@@ -80,7 +80,7 @@ onMounted(refreshList);
         :key="g.id"
         class="goal-item"
         :class="{ on: g.id === activeId }"
-        @click="open(g.id)"
+        @click="open(g.id)">
         <span class="goal-title">{{ g.title }}</span>
         <span class="goal-meta">{{ STATUS_TEXT[g.status] }} · {{ g.runCount }}轮</span>
       </div>

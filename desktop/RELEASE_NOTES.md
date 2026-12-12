@@ -1,3 +1,7 @@
+## 0.9.1（补丁）
+
+- **修复复盘技能落不了盘的真 bug（0.8.9 埋下）**：ReviewSkill 蒸馏出的是裸 Markdown 正文，而 skills.Manager.Create 强制要求 front-matter（name + description）——自动复盘每个 slug 都会失败、人工「保存为新技能」也会报错。现在蒸馏正文统一包一层 front-matter（name=review-<日期>-<随机>，description=任务首句截断 55 字补句号），description 写得准 = MatchSkills 下次相似任务能自动命中复盘技能（自动挂载闭环成型）；skillautoreview_test.go 覆盖包装与截断边界
+
 ## 0.9.0（次版本）
 
 - **技能定时自动复盘（item 20 收尾）**：复盘提炼从「人肉触发」升级为无人值守。配置独立落盘（skill_autoreview.json）：开关、cron 间隔（默认每天 03:30）、复盘门槛（默认调用满 3 次）、每日沉淀上限（默认 5 条）。到点自动扫 skill_usage.json，把用够门槛的技能按最近一次任务蒸馏成 review-<日期>-<随机> 复盘技能；单技能失败只记日志不中断整轮；跨日自动重置当日计数。调度器照心跳模式接线（改配置立即重排），控制台技能页新增「定时自动复盘」小节（开关/表达式/门槛/上限 + 下次触发预览）。

@@ -156,6 +156,39 @@ func (s *Service) AutoReviewState() AutoReviewState {
 	return st
 }
 
+// reviewDescription 从任务文本提炼一句话描述（front-matter description 用）：
+// 取第一句、按 rune 截断到 55 字、补句号。描述是 MatchSkills 的命中源——
+// 复盘技能能不能被下次相似任务自动挂载，全看这一句写得准不准。
+func reviewDescription(task string) string {
+	task = strings.TrimSpace(task)
+	if task == "" {
+		return "复盘沉淀的技能。"
+	}
+	cut := task
+	for _, sep := range []string{"。", "！", "？", "；", "\n"} {
+		if i := strings.Index(cut, sep); i > 0 {
+			cut = cut[:i+len(sep)]
+			break
+		}
+	}
+	r := []rune(cut)
+	const maxRunes = 55
+	if len(r) > maxRunes {
+		cut = string(r[:maxRunes]) + "…"
+	}
+	if !strings.HasSuffix(cut, "。") && !strings.HasSuffix(cut, "…") {
+		cut += "。"
+	}
+	return cut
+}
+
+// wrapReviewContent 把蒸馏正文包成合法 SKILL.md（front-matter name/description + 正文）。
+// skills.Manager.Create 强制要求 front-matter 齐全（validateFrontmatter），
+// 裸正文会被拒：「front-matter 里必须有 name 字段」——复盘技能就落不了盘。
+func WrapReviewContent(slug, task, body string) string {
+	return fmt.Sprintf("---\nname: %s\ndescription: %s\n---\n\n%s", slug, reviewDescription(task), strings.TrimRight(body, "\n")+"\n")
+}
+
 // eligibleSlugs 统计调用次数 ≥ minCalls 的技能数（界面预览用）。
 func (s *Service) eligibleSlugs(minCalls int) int {
 	counts := map[string]int{}
@@ -232,9 +265,12 @@ func (s *Service) RunAutoReview() error {
 		if strings.TrimSpace(body) == "" {
 			continue
 		}
-		// 新建复盘技能：目录名 review-<日期>-<随机3位>（与人工复盘端点同口径）
+		// 新建复盘技能：目录名 review-<日期>-<随机3位>（与人工复盘端点同口径）。
+		// 蒸馏正文是裸 Markdown，包一层 front-matter 才能过 Create 的校验；
+		// description 取自该技能最近一次任务的首句——MatchSkills 靠它自动挂载。
 		newSlug := "review-" + time.Now().Format("20060102") + "-" + RandomSuffix(3)
-		if _, err := m.Create(newSlug, "复盘", body); err != nil {
+		content := WrapReviewContent(newSlug, u.Task, body)
+		if _, err := m.Create(newSlug, "复盘", content); err != nil {
 			s.lg.Warn("自动复盘沉淀失败", "slug", newSlug, "err", err)
 			failed++
 			continue

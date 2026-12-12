@@ -475,9 +475,12 @@ func (s *Server) registerSkillReview(mux *http.ServeMux) {
 			return
 		}
 
-		// 新建复盘技能：目录名 review-<日期>-<序号>，ASCII 白名
+		// 新建复盘技能：目录名 review-<日期>-<序号>，ASCII 白名。
+		// 蒸馏正文是裸 Markdown，包一层 front-matter（name/description）才能过
+		// skills.Manager.Create 的校验；description 取任务首句——MatchSkills 靠它自动挂载。
 		slug = "review-" + time.Now().Format("20060102") + "-" + agentsvc.RandomSuffix(3)
-		if _, err := m.Create(slug, "复盘", body); err != nil {
+		content := agentsvc.WrapReviewContent(slug, req.Task, body)
+		if _, err := m.Create(slug, "复盘", content); err != nil {
 			writeErr(w, http.StatusInternalServerError, err.Error())
 			return
 		}

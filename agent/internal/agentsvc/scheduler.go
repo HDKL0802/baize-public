@@ -29,6 +29,12 @@ type scheduler struct {
 	hbParsed *cron.Schedule
 	hbNext   time.Time
 	hbErr    string
+
+	// 自动复盘（item 20 收尾）：独立配置 skill_autoreview.json，与心跳同一套排期口径
+	arExpr   string
+	arParsed *cron.Schedule
+	arNext   time.Time
+	arErr    string
 }
 
 func newScheduler(s *Service) *scheduler {
@@ -63,6 +69,7 @@ func (sc *scheduler) prime() {
 		sc.schedule(j, now)
 	}
 	sc.scheduleHeartbeat(sc.svc.Config().Heartbeat, now)
+	sc.scheduleAutoReview(sc.svc.AutoReviewConfigGet(), now)
 }
 
 // schedule 解析表达式并算出下一次触发时间（调用方需持锁）
@@ -119,6 +126,7 @@ func (sc *scheduler) tick() {
 	}
 
 	sc.tickHeartbeat(cfg.Heartbeat, now)
+	sc.tickAutoReview(now)
 }
 
 func (sc *scheduler) fire(j config.CronJob) {
@@ -367,6 +375,77 @@ func (sc *scheduler) fireHeartbeat(hb config.HeartbeatConfig) {
 		sc.svc.dispatchHeartbeat(hb.Target, res)
 	}
 	sc.svc.recordHeartbeatResult(res, err)
+}
+
+/* ---------- 技能定时自动复盘（item 20 收尾） ---------- */
+
+// scheduleAutoReview 解析自动复盘表达式并算出下一次触发时间（调用方需持锁）。
+func (sc *scheduler) scheduleAutoReview(cfg AutoReviewConfig, after time.Time) {
+	sc.arExpr = ""
+	sc.arParsed = nil
+	sc.arNext = time.Time{}
+	sc.arErr = ""
+	if !cfg.Enabled {
+		return
+	}
+	sc.arExpr = cfg.EveryExpr
+	sched, err := cron.Parse(cfg.EveryExpr)
+	if err != nil {
+		sc.arErr = err.Error()
+		return
+	}
+	next, err := sched.Next(after)
+	if err != nil {
+		sc.arErr = err.Error()
+		return
+	}
+	sc.arParsed = sched
+	sc.arNext = next
+}
+
+// scheduleAutoReviewNow 配置改了立刻重排一次（不等 20 秒的 tick）。
+// 与 AutoReviewConfigSet 配套：界面改完开关/表达式，马上能看到新的下次触发时间。
+func (sc *scheduler) scheduleAutoReviewNow() {
+	now := time.Now()
+	cfg := sc.svc.AutoReviewConfigGet()
+	sc.mu.Lock()
+	defer sc.mu.Unlock()
+	sc.scheduleAutoReview(cfg, now)
+}
+
+// tickAutoReview 到点触发自动复盘；与 tickHeartbeat 同一套口径：
+// 关掉、表达式改了、或者还没排上（首次启用 / 上次解析失败）→ 重排后再判断。
+func (sc *scheduler) tickAutoReview(now time.Time) {
+	cfg := sc.svc.AutoReviewConfigGet()
+	sc.mu.Lock()
+	changed := sc.arExpr != cfg.EveryExpr
+	scheduled := sc.arParsed != nil
+	next := sc.arNext
+	sc.mu.Unlock()
+
+	if !cfg.Enabled || changed || !scheduled {
+		sc.mu.Lock()
+		sc.scheduleAutoReview(cfg, now)
+		sc.mu.Unlock()
+		return
+	}
+	if now.Before(next) {
+		return
+	}
+	sc.mu.Lock()
+	sc.scheduleAutoReview(cfg, now)
+	sc.mu.Unlock()
+
+	sc.svc.lg.Info("技能自动复盘触发", "every", cfg.EveryExpr, "minCalls", cfg.MinCalls, "maxPerDay", cfg.MaxPerDay)
+	go sc.fireAutoReview()
+}
+
+// fireAutoReview 异步跑一轮自动复盘。RunAutoReview 内部自带 30 分钟超时
+// （ReviewSkill 蒸馏可能较慢），这里只负责不阻塞调度循环。
+func (sc *scheduler) fireAutoReview() {
+	if err := sc.svc.RunAutoReview(); err != nil {
+		sc.svc.lg.Warn("技能自动复盘一轮结束（有失败）", "err", err)
+	}
 }
 
 /* ---------- HEARTBEAT.md：心跳要办的活 ---------- */

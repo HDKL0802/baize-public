@@ -4,7 +4,7 @@
      原文读取失败时明确报错并停止编辑，不静默降级伪装成功。 -->
 <script setup>
 import { ref, computed, onMounted } from 'vue';
-import { NButton, NInput } from 'naive-ui';
+import { NButton, NInput, NSwitch } from 'naive-ui';
 import { API } from '../api.js';
 
 const skills = ref([]);
@@ -144,7 +144,42 @@ async function saveReview() {
   await load();
 }
 
-onMounted(load);
+/* ---------- 定时自动复盘（item 20 收尾） ---------- */
+const arState = ref(null);
+const arEnabled = ref(false);
+const arExpr = ref('@daily 03:30');
+const arMinCalls = ref(3);
+const arMaxPerDay = ref(5);
+const arBusy = ref(false);
+
+async function loadAutoReview() {
+  const r = await API.get('/api/agent/skills/auto-review');
+  if (!r.ok) { toast(r.error || '读取自动复盘配置失败', 'err'); return; }
+  arState.value = r.data || null;
+  arEnabled.value = !!r.data.enabled;
+  arExpr.value = r.data.everyExpr || '@daily 03:30';
+  arMinCalls.value = r.data.minCalls ?? 3;
+  arMaxPerDay.value = r.data.maxPerDay ?? 5;
+}
+
+async function saveAutoReview() {
+  arBusy.value = true;
+  const r = await API.post('/api/agent/skills/auto-review', {
+    enabled: arEnabled.value,
+    everyExpr: arExpr.value.trim() || '@daily 03:30',
+    minCalls: Number(arMinCalls.value) || 0,
+    maxPerDay: Number(arMaxPerDay.value) || 0,
+  });
+  arBusy.value = false;
+  if (!r.ok) { toast(r.error || '保存自动复盘配置失败', 'err'); return; }
+  arState.value = r.data || null;
+  toast('自动复盘配置已保存', 'ok');
+}
+
+onMounted(async () => {
+  await load();
+  await loadAutoReview();
+});
 </script>
 
 <template>
@@ -179,6 +214,36 @@ onMounted(load);
         <NButton size="small" :loading="reviewSaving" :disabled="!reviewBody" @click="saveReview">保存为新技能</NButton>
       </div>
       <pre v-if="reviewBody" class="sk-review-body">{{ reviewBody }}</pre>
+    </section>
+
+    <section class="bz-card sk-auto">
+      <div class="sk-form-head">
+        <h2 class="sk-form-title">定时自动复盘</h2>
+        <span class="sk-note">每天到点扫调用记录，把用够 N 次的技能自动蒸馏成复盘技能（item 20 收尾）</span>
+      </div>
+      <div class="sk-auto-row">
+        <label class="sk-field"><span>开关</span>
+          <NSwitch v-model:value="arEnabled" size="small" />
+        </label>
+        <label class="sk-field"><span>间隔（cron 表达式）</span>
+          <NInput v-model:value="arExpr" size="small" placeholder="@daily 03:30" />
+        </label>
+        <label class="sk-field"><span>复盘门槛（调用次数）</span>
+          <NInput v-model:value="arMinCalls" size="small" type="number" />
+        </label>
+        <label class="sk-field"><span>每日上限（条）</span>
+          <NInput v-model:value="arMaxPerDay" size="small" type="number" />
+        </label>
+      </div>
+      <div v-if="arState" class="sk-auto-meta">
+        {{ arState.exprText || arState.parseErr || '表达式待解析'
+        }}<template v-if="arState.nextAt"> · 下次触发 {{ fmtTime(arState.nextAt) }}</template>
+        <template v-if="arState.eligibleSlugs"> · 够门槛的技能 {{ arState.eligibleSlugs }} 个</template>
+        <template v-if="arState.lastRunAt"> · 上次扫描 {{ fmtTime(arState.lastRunAt) }}</template>
+      </div>
+      <div class="sk-form-foot">
+        <NButton size="small" type="primary" :loading="arBusy" @click="saveAutoReview">保存自动复盘配置</NButton>
+      </div>
     </section>
 
     <section v-if="editor" class="bz-card sk-form">
@@ -273,4 +338,7 @@ onMounted(load);
 }
 
 .sk-review-body { margin-top: 10px; max-height: 320px; overflow: auto; background: var(--bz-bg-2, #14171c); border: 1px solid var(--bz-line, #2a2f38); border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.sk-auto-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sk-auto-meta { margin-top: 8px; font-size: 12px; color: var(--bz-text-2, #9aa3af); }
+@media (max-width: 900px) { .sk-auto-row { grid-template-columns: 1fr 1fr; } }
 </style>

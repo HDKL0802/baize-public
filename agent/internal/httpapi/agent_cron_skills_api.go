@@ -483,4 +483,32 @@ func (s *Server) registerSkillReview(mux *http.ServeMux) {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"created": true, "slug": slug, "bytes": len(body)})
 	}))
+
+	// 定时自动复盘（item 20 收尾）：开关 / 间隔 / 阈值，改完立刻重排调度
+	mux.HandleFunc("GET /api/agent/skills/auto-review", s.api(func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, http.StatusOK, s.agent.AutoReviewState())
+	}))
+
+	mux.HandleFunc("POST /api/agent/skills/auto-review", s.api(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Enabled   bool   `json:"enabled"`
+			EveryExpr string `json:"everyExpr"`
+			MinCalls  int    `json:"minCalls"`
+			MaxPerDay int    `json:"maxPerDay"`
+		}
+		if err := decodeBody(r, &req); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		cfg := s.agent.AutoReviewConfigGet()
+		cfg.Enabled = req.Enabled
+		cfg.EveryExpr = req.EveryExpr
+		cfg.MinCalls = req.MinCalls
+		cfg.MaxPerDay = req.MaxPerDay
+		if err := s.agent.AutoReviewConfigSet(cfg); err != nil {
+			writeErr(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		writeJSON(w, http.StatusOK, s.agent.AutoReviewState())
+	}))
 }

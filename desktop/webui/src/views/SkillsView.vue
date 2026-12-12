@@ -135,7 +135,7 @@ async function saveReview() {
   if (!reviewBody.value) return;
   reviewSaving.value = true;
   const name = '复盘-' + new Date().toISOString().slice(0, 10);
-  const r = await API.post('/api/agent/skills', { action: 'create', name, category: '复盘', content: reviewBody.value });
+  const r = await API.post('/api/agent/skills', { action: 'create', name, category: 'review', content: reviewBody.value });
   reviewSaving.value = false;
   if (!r.ok) { toast(r.error || '保存失败', 'err'); return; }
   toast('已沉淀为新技能（分类：复盘）', 'ok');

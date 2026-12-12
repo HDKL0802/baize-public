@@ -270,7 +270,9 @@ func (s *Service) RunAutoReview() error {
 		// description 取自该技能最近一次任务的首句——MatchSkills 靠它自动挂载。
 		newSlug := "review-" + time.Now().Format("20060102") + "-" + RandomSuffix(3)
 		content := WrapReviewContent(newSlug, u.Task, body)
-		if _, err := m.Create(newSlug, "复盘", content); err != nil {
+		// 分类用 ASCII（validateCategory 强制：小写字母/数字/连字符/点/下划线）——
+		// 中文分类「复盘」会被拒，0.8.9 起复盘技能就死在这道门上。
+		if _, err := m.Create(newSlug, "review", content); err != nil {
 			s.lg.Warn("自动复盘沉淀失败", "slug", newSlug, "err", err)
 			failed++
 			continue

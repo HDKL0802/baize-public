@@ -480,7 +480,8 @@ func (s *Server) registerSkillReview(mux *http.ServeMux) {
 		// skills.Manager.Create 的校验；description 取任务首句——MatchSkills 靠它自动挂载。
 		slug = "review-" + time.Now().Format("20060102") + "-" + agentsvc.RandomSuffix(3)
 		content := agentsvc.WrapReviewContent(slug, req.Task, body)
-		if _, err := m.Create(slug, "复盘", content); err != nil {
+		// 分类用 ASCII（validateCategory 强制），中文「复盘」会被拒
+		if _, err := m.Create(slug, "review", content); err != nil {
 			writeErr(w, http.StatusInternalServerError, err.Error())
 			return
 		}

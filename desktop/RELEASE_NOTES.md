@@ -1,3 +1,7 @@
+## 0.9.2（补丁）
+
+- **修复复盘技能分类被拒（0.8.9 埋下的第二个 latent bug）**：validateCategory 强制分类为 ASCII（小写字母/数字/连字符/点/下划线），中文分类「复盘」必被拒——复盘技能连分类这关都过不了。统一改 ASCII 分类 `review`（skillautoreview.go / httpapi review 端点 / 前端 saveReview 三处同步）；端到端测试补上：包装后的复盘技能必须过 Create 校验、落盘重扫可见（自动挂载前提）
+
 ## 0.9.1（补丁）
 
 - **修复复盘技能落不了盘的真 bug（0.8.9 埋下）**：ReviewSkill 蒸馏出的是裸 Markdown 正文，而 skills.Manager.Create 强制要求 front-matter（name + description）——自动复盘每个 slug 都会失败、人工「保存为新技能」也会报错。现在蒸馏正文统一包一层 front-matter（name=review-<日期>-<随机>，description=任务首句截断 55 字补句号），description 写得准 = MatchSkills 下次相似任务能自动命中复盘技能（自动挂载闭环成型）；skillautoreview_test.go 覆盖包装与截断边界

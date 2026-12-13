@@ -37,6 +37,29 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      # 预览站产物必须现场构建：以前只发布 web/ 静态目录，
+      # 前端发版后预览页永远停在最初手工拷贝的旧 bundle（曾在三张页显示「规划中」占位）。
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: |
+            desktop/webui/package-lock.json
+            mobile/webui/package-lock.json
+            desktop/float/package-lock.json
+
+      - name: Build preview frontends
+        run: |
+          for d in desktop/webui mobile/webui desktop/float; do
+            echo "== build $d =="
+            npm ci --prefix "$d" --no-audit --no-fund
+            npm run build --prefix "$d"
+          done
+
+      - name: Sync preview artifacts
+        run: bash scripts/sync-preview.sh
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

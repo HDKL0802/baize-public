@@ -1,3 +1,10 @@
+## 0.9.4（补丁）
+
+- **修复官网预览站三张页显示「规划中」占位**：冲突协商 / 账号与共享 / 备份与恢复的源码与桌面端其实早已做完，但官网预览站（baize.wydhd.fun/preview/desktop/）的静态产物停留在最初手工拷贝的旧 bundle，一直显示「接口已就绪，接上界面即可使用」占位文案，看起来像没做。
+  - 用最新前端产物重建了三端预览：desktop / mobile / float（顺带修掉 mobile 空 chunk 残留、float 绝对路径 /float/assets/ 在 /preview/float/ 下 404 的问题、desktop 图标绝对路径）。
+  - 治本：pages.yml 现在每次 push 都现场 npm ci + build 三个前端再发 Pages，预览产物不再陈旧。
+  - 本地与 CI 共用 scripts/sync-preview.sh 同步逻辑，避免两处漂移。
+
 ## 0.9.3（补丁）
 
 - **语音工具 tts（白泽「自己说话」闭环）**：Agent 现在可以用 tts 工具把文字合成成语音 WAV 存到工作目录，桌面壳/手机壳直接播。工具在 agentsvc/voice_tool.go（放 agentsvc 是因为 tools→voice 会成 import 环，tools.Tool 是接口、agentsvc 实现即可）

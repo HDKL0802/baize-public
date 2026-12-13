@@ -1,3 +1,9 @@
+## 0.9.3（补丁）
+
+- **语音工具 tts（白泽「自己说话」闭环）**：Agent 现在可以用 tts 工具把文字合成成语音 WAV 存到工作目录，桌面壳/手机壳直接播。工具在 agentsvc/voice_tool.go（放 agentsvc 是因为 tools→voice 会成 import 环，tools.Tool 是接口、agentsvc 实现即可）
+- **设置页「语音通道」小节**：协议（百炼 dashscope / OpenAI 兼容）、API Key（只写不回显）、合成/听写模型、默认音色、启用开关；后端 GET/POST /api/agent/voice(/config) 早已就绪，这次补齐前端
+- voice 包加导出 TTSReady() 供外部校验；没配通道时工具明确报错并指路设置页，不静默失败
+
 ## 0.9.2（补丁）
 
 - **修复复盘技能分类被拒（0.8.9 埋下的第二个 latent bug）**：validateCategory 强制分类为 ASCII（小写字母/数字/连字符/点/下划线），中文分类「复盘」必被拒——复盘技能连分类这关都过不了。统一改 ASCII 分类 `review`（skillautoreview.go / httpapi review 端点 / 前端 saveReview 三处同步）；端到端测试补上：包装后的复盘技能必须过 Create 校验、落盘重扫可见（自动挂载前提）

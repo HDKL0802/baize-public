@@ -1,7 +1,7 @@
 <!-- 设置页：连接 + 本机设备 + 外观（替换旧 renderSettings 的核心部分）。 -->
 <script setup>
 import { ref, onMounted } from 'vue';
-import { NButton, NInput } from 'naive-ui';
+import { NButton, NInput, NCheckbox, NSelect } from 'naive-ui';
 import { API, localDeviceInfo } from '../api.js';
 
 function toast(msg, kind) {
@@ -23,12 +23,56 @@ const THEMES = [
   { v: 'system', label: '跟随系统' },
 ];
 
+/* ---- 语音通道（tts / stt，item 23） ---- */
+const VOICE_PROTOCOLS = [
+  { v: 'dashscope', label: '阿里百炼 dashscope（qwen-tts / paraformer）' },
+  { v: 'openai', label: 'OpenAI 兼容（tts-1 / whisper-1）' },
+];
+const voice = ref({
+  enabled: false, protocol: 'dashscope', baseUrl: '', apiKey: '', ttsModel: '', sttModel: '',
+  voice: '', autoSpeak: false, speed: 1, hasApiKey: false, ready: false, voices: [], loading: false,
+});
+const voiceBusy = ref(false);
+
+async function loadVoice() {
+  voice.value.loading = true;
+  try {
+    const r = await API.get('/api/agent/voice');
+    if (r && r.ok !== false) {
+      voice.value = {
+        enabled: !!r.enabled, protocol: r.protocol || 'dashscope', baseUrl: r.baseUrl || '',
+        apiKey: '', ttsModel: r.ttsModel || '', sttModel: r.sttModel || '', voice: r.voice || '',
+        autoSpeak: !!r.autoSpeak, speed: r.speed || 1, hasApiKey: !!r.hasApiKey,
+        ready: !!r.ready, voices: r.voices || [], loading: false,
+      };
+    } else { voice.value.loading = false; }
+  } catch (e) { voice.value.loading = false; }
+}
+
+async function saveVoice() {
+  voiceBusy.value = true;
+  const r = await API.post('/api/agent/voice/config', {
+    enabled: voice.value.enabled, protocol: voice.value.protocol, baseUrl: voice.value.baseUrl,
+    apiKey: voice.value.apiKey, ttsModel: voice.value.ttsModel, sttModel: voice.value.sttModel,
+    voice: voice.value.voice, autoSpeak: voice.value.autoSpeak, speed: voice.value.speed,
+  });
+  voiceBusy.value = false;
+  if (r && r.ok !== false) {
+    voice.value.apiKey = '';
+    toast('语音通道已保存', 'ok');
+    await loadVoice();
+  } else {
+    toast('保存失败：' + ((r && r.error) || '未知'), 'err');
+  }
+}
+
 onMounted(async () => {
   const c = await API.localConfig();
   server.value = c.server || '';
   info.value = c;
   device.value = await localDeviceInfo();
   themePref.value = localStorage.getItem('bz_theme') || 'system';
+  loadVoice();
 });
 
 // 主题交由 main.js 的 __bzTheme 统一处理，data-theme 变化会同步到 Naive 主题
@@ -219,6 +263,60 @@ onMounted(() => { checkDesktopUpdate(true); checkBackendUpdate(true); pollEngine
 
     <section class="bz-card set-sec">
       <div class="set-sec-head">
+        <h2 class="set-sec-title">语音通道</h2>
+        <p class="set-sec-desc">白泽「自己说话」：启用后 Agent 可用 tts 工具把文字合成成 WAV（工作目录内），桌面壳/手机壳直接播。听写 stt 走同一通道。密钥只写不回显。</p>
+      </div>
+      <div class="set-rows">
+        <div class="set-row">
+          <span class="set-row-label">启用语音</span>
+          <span class="set-row-value">
+            <NCheckbox :checked="voice.enabled" @update:checked="v => voice.enabled = v" />
+            <span v-if="voice.hasApiKey" class="set-status on"><i class="bz-dot on"></i>已配 Key</span>
+            <span v-else class="set-status off"><i class="bz-dot"></i>未配 Key</span>
+          </span>
+        </div>
+        <div class="set-row">
+          <span class="set-row-label">协议</span>
+          <span class="set-row-value">
+            <NSelect size="small" style="width: 240px" :value="voice.protocol"
+              :options="VOICE_PROTOCOLS.map(p => ({ value: p.v, label: p.label }))"
+              @update:value="v => voice.protocol = v" />
+          </span>
+        </div>
+        <div class="set-row" v-if="voice.protocol === 'openai'">
+          <span class="set-row-label">Base URL</span>
+          <span class="set-row-value"><NInput v-model:value="voice.baseUrl" size="small" placeholder="https://api.openai.com/v1" style="width: 260px" /></span>
+        </div>
+      </div>
+      <div class="set-grid2">
+        <div class="set-field">
+          <label class="set-label">API Key（留空 = 不改）</label>
+          <NInput v-model:value="voice.apiKey" type="password" size="small" placeholder="sk-…" show-eye-on-hover />
+        </div>
+        <div class="set-field">
+          <label class="set-label">合成模型（tts）</label>
+          <NInput v-model:value="voice.ttsModel" size="small" placeholder="dashscope 用 qwen-tts；openai 用 tts-1" />
+        </div>
+        <div class="set-field">
+          <label class="set-label">听写模型（stt）</label>
+          <NInput v-model:value="voice.sttModel" size="small" placeholder="dashscope 用 paraformer-realtime-v2；openai 用 whisper-1" />
+        </div>
+        <div class="set-field">
+          <label class="set-label">默认音色</label>
+          <NSelect size="small" style="width: 100%" :value="voice.voice || undefined"
+            :options="voice.voices.map(v => ({ value: v.id, label: v.label || v.id }))"
+            placeholder="用协议默认音色" @update:value="v => voice.voice = v || ''" />
+        </div>
+      </div>
+      <div class="set-actions">
+        <NButton type="primary" :loading="voiceBusy" @click="saveVoice">保存语音通道</NButton>
+        <span v-if="voice.ready" class="set-status on"><i class="bz-dot on"></i>通道就绪</span>
+        <span v-else class="set-status off"><i class="bz-dot"></i>未就绪{{ voice.hasApiKey ? '（缺模型）' : '（缺 Key）' }}</span>
+      </div>
+    </section>
+
+    <section class="bz-card set-sec">
+      <div class="set-sec-head">
         <h2 class="set-sec-title">引擎模式</h2>
         <p class="set-sec-desc">双引擎：本地引擎 = 本机跑 bzcore，<b>不开 NAS 后端也能跑任务</b>；自动 = 本地引擎活着就用它，否则连远程后端。切到本地时会拉一次接入快照（技能/模型/MCP 计数），只提示不自动合并，避免覆盖你在远程的改动。</p>
       </div>
@@ -345,6 +443,7 @@ onMounted(() => { checkDesktopUpdate(true); checkBackendUpdate(true); pollEngine
 .set-sec-title { margin: 0; font-size: 13px; font-weight: 600; color: var(--fg); }
 .set-sec-desc { margin: 0; font-size: 12px; color: var(--fg-3); line-height: 1.55; }
 .set-field { display: flex; flex-direction: column; gap: 5px; }
+.set-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .set-label { font-size: 11px; color: var(--fg-3); letter-spacing: .04em; }
 .set-actions { display: flex; gap: 8px; padding-top: 2px; }
 .set-rows { display: flex; flex-direction: column; }

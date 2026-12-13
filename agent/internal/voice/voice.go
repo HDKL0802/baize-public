@@ -140,6 +140,11 @@ func (c Config) voiceOrDefault() string {
 }
 
 // validate 调接口之前先把明显缺的东西挑出来，报清楚缺什么
+// TTSReady 导出版本校验：外部包（agentsvc 的 tts 工具）要用
+func (c Config) TTSReady() error {
+	return c.validateTTS()
+}
+
 func (c Config) validateTTS() error {
 	if c.APIKey == "" {
 		return errors.New("语音通道没配 API Key")

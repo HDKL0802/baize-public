@@ -32,7 +32,7 @@ sed -i 's#href="/icon.png"#href="./icon.png"#' "$ROOT/web/preview/desktop/index.
 
 # mobile
 sync_one "$ROOT/web/preview/mobile" "$ROOT/mobile/webui/dist"
-for extra in icon.svg manifest.webmanifest; do
+for extra in icon.svg manifest.webmanifest bz-mark.png; do
   [ -f "$ROOT/mobile/webui/dist/$extra" ] && cp "$ROOT/mobile/webui/dist/$extra" "$ROOT/web/preview/mobile/$extra"
 done
 

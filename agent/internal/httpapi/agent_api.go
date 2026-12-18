@@ -199,6 +199,8 @@ func (s *Server) registerAgent(mux *http.ServeMux) {
 			Text       string `json:"text"`
 			Strictness string `json:"strictness"`
 			Wait       bool   `json:"wait"`
+			// Provider 可空：指定这次用哪个模型通道（按通道名）；空=按 Router 自动路由。
+			Provider string `json:"provider,omitempty"`
 		}
 		if err := decodeBody(r, &req); err != nil {
 			writeErr(w, http.StatusBadRequest, err.Error())
@@ -207,7 +209,7 @@ func (s *Server) registerAgent(mux *http.ServeMux) {
 		if req.Wait {
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
 			defer cancel()
-			reply, err := a.RunInConversation(ctx, r.PathValue("id"), req.Text, req.Strictness)
+			reply, err := a.RunInConversation(ctx, r.PathValue("id"), req.Text, req.Strictness, req.Provider)
 			if err != nil {
 				writeJSON(w, http.StatusOK, map[string]any{"error": err.Error()})
 				return
@@ -219,7 +221,7 @@ func (s *Server) registerAgent(mux *http.ServeMux) {
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
 			defer cancel()
-			_, _ = a.RunInConversation(ctx, r.PathValue("id"), req.Text, req.Strictness)
+			_, _ = a.RunInConversation(ctx, r.PathValue("id"), req.Text, req.Strictness, req.Provider)
 		}()
 		writeJSON(w, http.StatusAccepted, map[string]any{"started": true})
 	}))

@@ -90,6 +90,16 @@ const ICONS = {
   --card-radius: 14px; --ctrl-radius: 10px; --nav-h: 56px;
   --ease-in: cubic-bezier(.2, 0, 0, 1);
   --ease-out: cubic-bezier(.4, 0, 1, 1);
+  /* QwenPaw 式补充 token（0.11.0，桌面同款） */
+  --ctl-sm: 32px; --ctl-md: 36px; --ctl-lg: 44px;
+  --lh-row: 36px; --lh-row-lg: 44px;
+  --ease: cubic-bezier(.4,0,.2,1); --dur-fast: 120ms; --dur: 180ms; --dur-slow: 240ms;
+  --shadow-sm: 0 1px 2px rgba(18,28,45,.06);
+  --shadow-md: 0 6px 18px rgba(18,28,45,.10);
+  --ok-bg: rgba(63,191,135,.12); --ok-bd: rgba(63,191,135,.38);
+  --warn-bg: rgba(229,162,60,.12); --warn-bd: rgba(229,162,60,.38);
+  --err-bg: rgba(229,72,77,.12); --err-bd: rgba(229,72,77,.38);
+  --sb-thumb: rgba(220,228,240,.16); --sb-track: transparent;
 }
 [data-theme="light"] {
   --bg: #f4f7fb; --bg-elev: #eef2f7; --surface: #ffffff;
@@ -100,7 +110,19 @@ const ICONS = {
   --accent-soft: rgba(10,132,255,.10); --accent-ink: #ffffff;
   --ok: #22a06b; --warn: #d97706; --err: #e5484d;
   --side: #eef2f7;
+  --ctl-sm: 32px; --ctl-md: 36px; --ctl-lg: 44px;
+  --lh-row: 36px; --lh-row-lg: 44px;
+  --ease: cubic-bezier(.4,0,.2,1); --dur-fast: 120ms; --dur: 180ms; --dur-slow: 240ms;
+  --shadow-sm: 0 1px 2px rgba(18,28,45,.06);
+  --shadow-md: 0 6px 18px rgba(18,28,45,.10);
+  --ok-bg: rgba(34,160,107,.10); --ok-bd: rgba(34,160,107,.35);
+  --warn-bg: rgba(217,119,6,.10); --warn-bd: rgba(217,119,6,.35);
+  --err-bg: rgba(229,72,77,.10); --err-bd: rgba(229,72,77,.35);
+  --sb-thumb: rgba(18,28,45,.14); --sb-track: transparent;
 }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 8px; }
+::-webkit-scrollbar-track { background: var(--sb-track); }
 
 * { box-sizing: border-box; }
 html, body, #app { height: 100%; margin: 0; }

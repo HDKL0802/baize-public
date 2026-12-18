@@ -2,7 +2,7 @@
      空态=V1 图标+常用任务 chips；连续消息=中性气泡+AI 头像；输入条=占位符+工具入口+发送。
      后端 /api/agent/chat 接收 {text}，回 {reply}。支持多轮上下文（带 session）。 -->
 <script setup>
-import { ref, onMounted, nextTick } from 'vue';
+import { ref, computed, onMounted, nextTick } from 'vue';
 import { NButton, NInput } from 'naive-ui';
 import { API } from '../api.js';
 
@@ -11,6 +11,34 @@ const busy = ref(false);
 const history = ref([]); // {role: 'user'|'assistant', text, at}
 const sessionId = ref(null);
 const boxRef = ref(null);
+
+/* Composer 模型选择器（借鉴 QwenPaw Composer 左下角模型下拉，0.11.0） */
+const providers = ref([]);
+const modelSel = ref(''); // 空 = 按 Router 自动路由
+const modelOptions = computed(() => [
+  { label: '自动（默认通道）', value: '' },
+  ...providers.value.map(p => ({ label: p.name + (p.model ? ' · ' + p.model : ''), value: p.name })),
+]);
+async function loadProviders() {
+  try {
+    const r = await API.get('/api/agent/providers');
+    if (r.ok && r.data && Array.isArray(r.data.providers)) {
+      providers.value = r.data.providers.filter(p => p.usable !== false);
+    }
+  } catch (e) { /* 后端没起就只留「自动」 */ }
+}
+
+// 真实聊天走会话层（/api/agent/conversations/{id}/run）；主对话自动创建
+const convId = ref('');
+async function ensureConv() {
+  if (convId.value) return convId.value;
+  const r = await API.get('/api/agent/conversations');
+  if (r.ok && r.data && Array.isArray(r.data.conversations)) {
+    const main = r.data.conversations.find(c => c.direction === '主') || r.data.conversations[0];
+    if (main) convId.value = main.id;
+  }
+  return convId.value;
+}
 
 const SUGGEST = ['整理一下今天的待办', '这台设备在线的有哪些', '把刚才的结论存进知识库', '查一下明天的天气'];
 
@@ -27,7 +55,10 @@ async function send() {
   busy.value = true;
   await nextTick(); scrollBottom();
   try {
-    const r = await API.post('/api/agent/chat', { text, session: sessionId.value });
+    const id = await ensureConv();
+    if (!id) throw new Error('拿不到会话');
+    const r = await API.post('/api/agent/conversations/' + id + '/run',
+      { text, strictness: 'mid', wait: true, provider: modelSel.value || undefined });
     if (r.ok) {
       history.value.push({ role: 'assistant', text: (r.data && r.data.reply) || r.data.raw || '（空回复）', at: nowText() });
       if (r.data && r.data.sessionId) sessionId.value = r.data.sessionId;
@@ -51,7 +82,7 @@ function clear() {
   sessionId.value = null;
 }
 
-onMounted(scrollBottom);
+onMounted(() => { scrollBottom(); loadProviders(); });
 </script>
 
 <template>
@@ -91,6 +122,14 @@ onMounted(scrollBottom);
 
     <!-- 输入条：占位符 + 工具入口 + 发送（v4 无分隔线，融入主区） -->
     <div class="chat-compose">
+      <NSelect
+        v-model:value="modelSel"
+        :options="modelOptions"
+        size="small"
+        class="chat-model"
+        placeholder="模型"
+        :consistent-menu-width="false"
+      />
       <div class="chat-tools">
         <button class="chat-tool" title="附加文件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8.5V3.5a1.5 1.5 0 0 0-3 0v5L8.5 11.5a1.5 1.5 0 1 0 2 2L14 9.5h2a1.5 1.5 0 0 0 0-3Z"/></svg></button>
         <button class="chat-tool" title="从知识库引用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h9l5 5v10h-14z"/><path d="M14 4.5v5h5"/></svg></button>
@@ -113,6 +152,10 @@ onMounted(scrollBottom);
 .chat-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .chat-box { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 8px 2px 20px; }
 .chat-empty { margin: auto 0; }
+
+/* Composer 模型下拉 */
+.chat-model { flex: none; width: 172px; }
+.chat-model .n-select.n-select--small { font-size: 12px; }
 
 /* 空态 */
 .bz-empty-mark { width: 72px; height: 72px; border-radius: 18px; margin-bottom: 18px; }

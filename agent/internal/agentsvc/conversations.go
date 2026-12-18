@@ -244,7 +244,7 @@ func (s *Service) DeleteConversation(id string) error {
 
 // RunInConversation 在指定会话里跑一轮：用户消息 → agent 运行 → 助手回复落会话。
 // recipe=方向（Router 按 kinds 选通道；「主」走默认 chat 路由）。
-func (s *Service) RunInConversation(ctx context.Context, convID, text, strictness string) (string, error) {
+func (s *Service) RunInConversation(ctx context.Context, convID, text, strictness, provider string) (string, error) {
 	conv, err := s.OpenConversation(convID)
 	if err != nil {
 		return "", err
@@ -261,7 +261,7 @@ func (s *Service) RunInConversation(ctx context.Context, convID, text, strictnes
 	}
 	// 自动挂技能（item 20 闭环）：按关键词匹配候选技能，命中则把技能名挂进任务提示（历史仍存用户原文）。
 	goal := attachSkills(s, text)
-	res, err := s.Run(ctx, goal, recipe, strictness, "")
+	res, err := s.Run(ctx, goal, recipe, strictness, provider)
 	if err != nil {
 		_ = s.appendConvMessage(convID, "assistant", "运行失败："+err.Error(), conv.Direction, "")
 		return "", err

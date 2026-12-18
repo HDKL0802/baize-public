@@ -23,6 +23,22 @@ const THEMES = [
   { v: 'system', label: '跟随系统' },
 ];
 
+/* 强调色预设（与 App.vue 同源；切换走 window 事件，App.vue 统一落 CSS 变量 + Naive overrides） */
+const ACCENTS = [
+  { id: 'sky', name: '清亮天蓝' },
+  { id: 'codex', name: 'Codex 蓝' },
+  { id: 'ayu', name: 'Ayu 琥珀' },
+  { id: 'catppuccin', name: 'Catppuccin 紫' },
+  { id: 'dracula', name: 'Dracula 粉' },
+  { id: 'everforest', name: 'Everforest 绿' },
+];
+const accentId = ref((() => { try { return localStorage.getItem('bz-accent') || 'sky'; } catch (e) { return 'sky'; } })());
+function pickAccent(id) {
+  accentId.value = id;
+  try { localStorage.setItem('bz-accent', id); } catch (e) { /* 忽略 */ }
+  window.dispatchEvent(new CustomEvent('bz-accent', { detail: { id } }));
+}
+
 /* ---- 语音通道（tts / stt，item 23） ---- */
 const VOICE_PROTOCOLS = [
   { v: 'dashscope', label: '阿里百炼 dashscope（qwen-tts / paraformer）' },
@@ -76,6 +92,14 @@ onMounted(async () => {
 });
 
 // 主题交由 main.js 的 __bzTheme 统一处理，data-theme 变化会同步到 Naive 主题
+function swatchColor(id) {
+  const map = {
+    sky: '#0a84ff', codex: '#2563eb', ayu: '#c56a00',
+    catppuccin: '#7c3aed', dracula: '#c0268f', everforest: '#2f7d4b',
+  };
+  return map[id] || '#0a84ff';
+}
+
 function applyTheme() {
   if (window.__bzTheme) window.__bzTheme.setPref(themePref.value);
   toast('已应用主题：' + themePref.value, 'ok');
@@ -317,6 +341,27 @@ onMounted(() => { checkDesktopUpdate(true); checkBackendUpdate(true); pollEngine
 
     <section class="bz-card set-sec">
       <div class="set-sec-head">
+        <h2 class="set-sec-title">强调色</h2>
+        <p class="set-sec-desc">全局强调色（按钮、链接、选中态）。借鉴 QwenPaw 主题预设：浅色深色各取一版，切换即时生效。</p>
+      </div>
+      <div class="acc-row">
+        <button
+          v-for="a in ACCENTS"
+          :key="a.id"
+          class="acc-swatch"
+          :class="{ on: accentId === a.id }"
+          :style="{ '--acc': swatchColor(a.id) }"
+          :title="a.name"
+          @click="pickAccent(a.id)"
+        >
+          <i class="acc-dot"></i>
+          <span>{{ a.name }}</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="bz-card set-sec">
+      <div class="set-sec-head">
         <h2 class="set-sec-title">引擎模式</h2>
         <p class="set-sec-desc">双引擎：本地引擎 = 本机跑 bzcore，<b>不开 NAS 后端也能跑任务</b>；自动 = 本地引擎活着就用它，否则连远程后端。切到本地时会拉一次接入快照（技能/模型/MCP 计数），只提示不自动合并，避免覆盖你在远程的改动。</p>
       </div>
@@ -467,4 +512,15 @@ onMounted(() => { checkDesktopUpdate(true); checkBackendUpdate(true); pollEngine
 }
 .set-theme-btn:hover { border-color: var(--line-strong); color: var(--fg); }
 .set-theme-btn.on { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--accent); font-weight: 500; }
+/* 强调色色卡 */
+.acc-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.acc-swatch {
+  display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2);
+  color: var(--fg-2); font-size: 12.5px; cursor: pointer;
+  transition: border-color 120ms var(--ease), color 120ms var(--ease);
+}
+.acc-swatch:hover { border-color: var(--line-strong); color: var(--fg); }
+.acc-swatch.on { border-color: var(--acc); color: var(--fg); }
+.acc-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--acc); flex: none; }
 </style>

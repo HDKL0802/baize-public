@@ -6,6 +6,7 @@ import { NConfigProvider, darkTheme, lightTheme } from 'naive-ui';
 import { NAV, VIEW_META } from './router';
 import { useConnStore } from './store/conn.js';
 import ApprovalModal from './components/ApprovalModal.vue';
+import { API } from './api.js';
 
 const route = useRoute();
 const router = useRouter();
@@ -15,6 +16,17 @@ const currentId = computed(() => route.name ? String(route.name) : '');
 
 function openApp(id) { router.push('/' + id); }
 
+// 侧栏「最近对话」（借鉴 QwenPaw Sidebar 内嵌会话列表，0.11.0）
+const recent = ref([]);
+async function loadRecent() {
+  try {
+    const r = await API.get('/api/agent/conversations');
+    if (r.ok && r.data && Array.isArray(r.data.conversations)) {
+      recent.value = r.data.conversations.slice(0, 8);
+    }
+  } catch (e) { /* 后端没起就留空 */ }
+}
+
 // 待审批角标：跟随 conn 轮询的 pendingCount
 const pendingCount = computed(() => conn.pendingCount);
 
@@ -23,10 +35,13 @@ const themeRef = ref(document.documentElement.getAttribute('data-theme') === 'li
 let themeObserver = null;
 function syncTheme() {
   themeRef.value = document.documentElement.getAttribute('data-theme') === 'light' ? lightTheme : darkTheme;
+  applyAccent();
 }
 
 onMounted(() => {
   syncTheme();
+  applyAccent();
+  loadRecent();
   themeObserver = new MutationObserver(syncTheme);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   conn.start();
@@ -55,7 +70,8 @@ const LIGHT = {
 };
 const FONT = '"Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif';
 
-function buildOverrides(t) {
+function buildOverrides(t, acc) {
+  t = Object.assign({}, t, acc || {});
   return {
     common: {
       primaryColor: t.accent, primaryColorHover: t.accent, primaryColorPressed: t.accent2, primaryColorSuppl: t.accent2,
@@ -103,7 +119,40 @@ function buildOverrides(t) {
     Radio: { buttonBorderRadius: '6px' },
   };
 }
-const themeOverrides = computed(() => buildOverrides(themeRef.value === darkTheme ? DARK : LIGHT));
+/* 强调色预设（借鉴 QwenPaw themePresets：每套浅+深双值，0.11.0） */
+const PRESETS = [
+  { id: 'sky', name: '清亮天蓝', light: { a: '#0a84ff', a2: '#3a9bff', ink: '#ffffff' }, dark: { a: '#4da3ff', a2: '#6cb6ff', ink: '#08131f' } },
+  { id: 'codex', name: 'Codex 蓝', light: { a: '#2563eb', a2: '#60a5fa', ink: '#ffffff' }, dark: { a: '#60a5fa', a2: '#93c5fd', ink: '#0b1220' } },
+  { id: 'ayu', name: 'Ayu 琥珀', light: { a: '#c56a00', a2: '#ffb454', ink: '#ffffff' }, dark: { a: '#ffb454', a2: '#ffd08a', ink: '#1a1206' } },
+  { id: 'catppuccin', name: 'Catppuccin 紫', light: { a: '#7c3aed', a2: '#a78bfa', ink: '#ffffff' }, dark: { a: '#c4a7e7', a2: '#d8c7f5', ink: '#17102b' } },
+  { id: 'dracula', name: 'Dracula 粉', light: { a: '#c0268f', a2: '#f472b6', ink: '#ffffff' }, dark: { a: '#ff79c6', a2: '#ffa3d6', ink: '#1f0a18' } },
+  { id: 'everforest', name: 'Everforest 绿', light: { a: '#2f7d4b', a2: '#4ba06b', ink: '#ffffff' }, dark: { a: '#a7c080', a2: '#c2d8a8', ink: '#101a12' } },
+];
+const accentId = ref((() => { try { return localStorage.getItem('bz-accent') || 'sky'; } catch (e) { return 'sky'; } })());
+function accentFor(mode) {
+  const p = PRESETS.find(x => x.id === accentId.value) || PRESETS[0];
+  const c = mode === 'light' ? p.light : p.dark;
+  return { accent: c.a, accent2: c.a2, accentSoft: c.a + '24', accentInk: c.ink };
+}
+function applyAccent() {
+  const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  const a = accentFor(mode), st = document.documentElement.style;
+  st.setProperty('--accent', a.accent);
+  st.setProperty('--accent-2', a.accent2);
+  st.setProperty('--accent-soft', a.accentSoft);
+  st.setProperty('--accent-ink', a.accentInk);
+}
+function setAccent(id) {
+  accentId.value = id;
+  try { localStorage.setItem('bz-accent', id); } catch (e) { /* 隐私模式忽略 */ }
+  applyAccent();
+}
+// 设置页通过事件切换强调色（App.vue 统一落 CSS 变量 + Naive overrides）
+window.addEventListener('bz-accent', (e) => setAccent((e.detail && e.detail.id) || 'sky'));
+const themeOverrides = computed(() => {
+  const dark = themeRef.value === darkTheme;
+  return buildOverrides(dark ? DARK : LIGHT, accentFor(dark ? 'dark' : 'light'));
+});
 
 // 导航线性图标（24×24，stroke 1.6，统一在模板里渲染）
 const ICON_PATHS = {
@@ -169,10 +218,6 @@ const engineBadgeTitle = computed(() => {
             <span v-html="themeIcon"></span>
           </button>
         </div>
-        <button class="bz-new" @click="openApp('chat')" title="新建对话">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          <span>新建对话</span>
-        </button>
         <nav class="bz-nav">
           <template v-for="g in NAV" :key="g.title">
             <div class="bz-nav-grp">{{ g.title }}</div>
@@ -192,6 +237,18 @@ const engineBadgeTitle = computed(() => {
             </a>
           </template>
         </nav>
+
+        <div class="bz-recent" v-if="recent.length">
+          <div class="bz-nav-grp">最近对话</div>
+          <div v-for="c in recent" :key="c.id" class="bz-recent-item" :title="c.title || '未命名对话'" @click="openApp('conversations')">
+            <span class="bz-recent-t">{{ c.title || '未命名对话' }}</span>
+            <span class="bz-recent-d">{{ c.direction === '主' ? '主' : c.direction }}</span>
+          </div>
+        </div>
+        <button class="bz-new" @click="openApp('chat')" title="新建对话">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>新建对话</span>
+        </button>
 
         <div class="bz-sidefoot">
           <div class="bz-status">
@@ -244,6 +301,10 @@ const engineBadgeTitle = computed(() => {
   --accent: #4da3ff; --accent-2: #6cb6ff; --accent-soft: rgba(77,163,255,.14); --accent-ink: #08131f;
   --ok: #3fbf87; --warn: #e5a23c; --err: #e5484d;
   --ub: #222b3a; --ub-fg: #e8ecf3;
+  --ok-bg: rgba(63,191,135,.12); --ok-bd: rgba(63,191,135,.38);
+  --warn-bg: rgba(229,162,60,.12); --warn-bd: rgba(229,162,60,.38);
+  --err-bg: rgba(229,72,77,.12); --err-bd: rgba(229,72,77,.38);
+  --sb-thumb: rgba(220,228,240,.16); --sb-track: transparent;
   --mono: "SF Mono", "JetBrains Mono", Consolas, monospace;
   --font: "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
   --side: #0e121a; --side-line: rgba(220,228,240,.08);
@@ -262,7 +323,21 @@ const engineBadgeTitle = computed(() => {
   --accent: #0a84ff; --accent-2: #3a9bff; --accent-soft: rgba(10,132,255,.10); --accent-ink: #ffffff;
   --ok: #22a06b; --warn: #d97706; --err: #e5484d;
   --ub: #e9edf3; --ub-fg: #16202e;
+  /* QwenPaw 式补充 token（0.11.0）：控件高 / 行高 / 动效 / 阴影 / 状态色 / 滚动条 */
+  --ctl-sm: 32px; --ctl-md: 36px; --ctl-lg: 44px;
+  --lh-row: 36px; --lh-row-lg: 44px;
+  --ease: cubic-bezier(.4,0,.2,1); --dur-fast: 120ms; --dur: 180ms; --dur-slow: 240ms;
+  --shadow-sm: 0 1px 2px rgba(18,28,45,.06);
+  --shadow-md: 0 6px 18px rgba(18,28,45,.10);
+  --ok-bg: rgba(34,160,107,.10); --ok-bd: rgba(34,160,107,.35);
+  --warn-bg: rgba(217,119,6,.10); --warn-bd: rgba(217,119,6,.35);
+  --err-bg: rgba(229,72,77,.10); --err-bd: rgba(229,72,77,.35);
+  --sb-thumb: rgba(18,28,45,.14); --sb-track: transparent;
 }
+/* 全局滚动条（QwenPaw 口径：8px 细条） */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 8px; }
+::-webkit-scrollbar-track { background: var(--sb-track); }
 
 * { box-sizing: border-box; }
 html, body, #app { height: 100%; margin: 0; }
@@ -301,7 +376,7 @@ body {
 /* 显式新建对话：首页第一视觉入口 */
 .bz-new {
   display: flex; align-items: center; justify-content: center; gap: 8px; flex: none;
-  height: 38px; margin: 0 12px 6px; border: 1px solid transparent; border-radius: 10px;
+  height: 38px; margin: 12px 12px 4px; border: 1px solid transparent; border-radius: 10px;
   background: var(--accent); color: var(--accent-ink); font-family: var(--font); font-size: 13px; font-weight: 500;
   cursor: pointer; transition: background 120ms;
 }
@@ -315,6 +390,18 @@ body {
 }
 .bz-engine-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-3); flex: none; }
 .bz-engine-dot.on { background: var(--ok); }
+
+/* 最近对话（侧栏内嵌，借鉴 QwenPaw） */
+.bz-recent { flex: none; padding: 0 10px 8px; }
+.bz-recent-item {
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px;
+  border-radius: 8px; cursor: pointer; transition: background 120ms var(--ease);
+}
+.bz-recent-item:hover { background: var(--surface-2); }
+.bz-recent-t { flex: 1; min-width: 0; font-size: 12.5px; color: var(--fg-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bz-recent-item:hover .bz-recent-t { color: var(--fg); }
+.bz-recent-d { flex: none; font-size: 10px; color: var(--fg-3); }
 
 /* 导航 */
 .bz-nav { flex: 1; overflow-y: auto; padding: 0 10px 12px; }

@@ -27,6 +27,8 @@ sync_one() {
 sync_one "$ROOT/web/preview/desktop" "$ROOT/desktop/webui/dist"
 cp "$ROOT/desktop/webui/dist/icon.png" "$ROOT/web/preview/desktop/icon.png"
 sed -i 's#href="/icon.png"#href="./icon.png"#' "$ROOT/web/preview/desktop/index.html"
+# 品牌图标 bz-mark.png（public/ 产物在 dist 根，不在 assets/，需单独补拷）
+[ -f "$ROOT/desktop/webui/dist/bz-mark.png" ] && cp "$ROOT/desktop/webui/dist/bz-mark.png" "$ROOT/web/preview/desktop/bz-mark.png"
 
 # mobile
 sync_one "$ROOT/web/preview/mobile" "$ROOT/mobile/webui/dist"

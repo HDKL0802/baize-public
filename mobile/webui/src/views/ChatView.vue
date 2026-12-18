@@ -14,7 +14,7 @@
     <!-- 消息区 -->
     <div ref="listEl" class="chat-list">
       <div v-if="!msgs.length" class="m-empty">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.3 9.3 0 0 1-3.9-.8L3 21l1.9-5.1A8.3 8.3 0 0 1 3 11.5 8.4 8.4 0 0 1 11.5 3a8.5 8.5 0 0 1 9.5 8.5z"/></svg>
+        <img class="m-empty-mark" src="/bz-mark.png" alt="白泽" />
         <p>还没有对话，在下方说第一句话吧</p>
       </div>
       <div v-for="(m, i) in msgs" :key="i" :class="['msg-row', m.role === 'user' ? 'mine' : 'agent']">
@@ -210,9 +210,8 @@ onMounted(() => {
   word-break: break-word;
 }
 .bubble-user {
-  background: var(--accent-soft);
-  border-left: 2px solid var(--accent);
-  color: var(--fg);
+  background: var(--ub, #e9edf3);
+  color: var(--ub-fg, var(--fg));
 }
 .bubble-user .msg-time { text-align: right; }
 .bubble-agent {

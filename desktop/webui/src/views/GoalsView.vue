@@ -134,8 +134,8 @@ onMounted(refreshList);
 .goal-main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 16px; }
 .goals-main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 16px; gap: 12px; }
 .goal-status { font-size: 12px; margin-left: 8px; }
-.st-active { color: #18a058; }
-.st-paused { color: #f0a020; }
+.st-active { color: var(--ok); }
+.st-paused { color: var(--warn); }
 .st-done { color: var(--bz-muted, #888); }
 .goal-actions { margin-left: auto; display: flex; gap: 6px; }
 .goal-note { flex: 1; overflow: auto; background: var(--bz-hover, #fafafa); border: 1px solid var(--bz-line, #e2e2e2); border-radius: 8px; padding: 12px; }

@@ -1,4 +1,5 @@
-<!-- 对话页：向白泽发指令（替换旧 apps.js 的 renderChat）。
+<!-- 对话页（v4 样板）：向白泽发指令。
+     空态=V1 图标+常用任务 chips；连续消息=中性气泡+AI 头像；输入条=占位符+工具入口+发送。
      后端 /api/agent/chat 接收 {text}，回 {reply}。支持多轮上下文（带 session）。 -->
 <script setup>
 import { ref, onMounted, nextTick } from 'vue';
@@ -10,6 +11,8 @@ const busy = ref(false);
 const history = ref([]); // {role: 'user'|'assistant', text, at}
 const sessionId = ref(null);
 const boxRef = ref(null);
+
+const SUGGEST = ['整理一下今天的待办', '这台设备在线的有哪些', '把刚才的结论存进知识库', '查一下明天的天气'];
 
 function nowText() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
@@ -48,44 +51,30 @@ function clear() {
   sessionId.value = null;
 }
 
-function fillSample() {
-  input.value = '整理一下今天的待办';
-}
-
 onMounted(scrollBottom);
 </script>
 
 <template>
   <div class="bz-page chat-page">
-    <header class="bz-head">
-      <div class="bz-head-main">
-        <h1 class="bz-title">对话</h1>
-        <p class="bz-sub">直接说要做的事；跨端任务会先停下来等你审批。</p>
-      </div>
-      <div class="bz-head-actions">
-        <NButton size="small" :disabled="!history.length" @click="clear">清空对话</NButton>
-      </div>
-    </header>
-
     <div class="chat-box" ref="boxRef">
-      <div v-if="!history.length" class="bz-empty chat-empty">
-        <svg class="bz-empty-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9A1.5 1.5 0 0 1 18.5 16H9l-4 4v-4A1.5 1.5 0 0 1 4 14.5Z" />
-          <path d="M8.5 9h7" />
-          <path d="M8.5 12.5h4" />
-        </svg>
+      <!-- 空态：V1 图标 + 标题 + 常用任务 chips -->
+      <div v-if="!history.length && !busy" class="bz-empty chat-empty">
+        <img class="bz-empty-mark" src="/bz-mark.png" alt="白泽" />
         <div class="bz-empty-title">开始和白泽对话</div>
-        <div class="bz-empty-desc">可以试试「整理一下今天的待办」，或者问「这台设备在线的有哪些」。</div>
-        <NButton size="small" @click="fillSample">填入示例指令</NButton>
+        <div class="bz-empty-desc">直接说要做的事；跨端任务会先停下来等你审批。</div>
+        <div class="bz-chips">
+          <button v-for="s in SUGGEST" :key="s" class="bz-chip-item" @click="input = s">{{ s }}</button>
+        </div>
       </div>
 
+      <!-- 连续消息：用户气泡中性色，AI 侧 V1 头像 -->
       <div
         v-for="(m, i) in history"
         :key="i"
         class="chat-msg"
         :class="['chat-' + m.role, { err: m.error }]"
       >
+        <img v-if="m.role === 'assistant'" class="chat-ava" src="/bz-mark.png" alt="白泽" />
         <div class="chat-meta">
           <span>{{ m.role === 'user' ? '你' : '白泽' }}</span>
           <span class="chat-time">{{ m.at }}</span>
@@ -94,53 +83,87 @@ onMounted(scrollBottom);
       </div>
 
       <div v-if="busy" class="chat-msg chat-assistant">
+        <img class="chat-ava" src="/bz-mark.png" alt="白泽" />
         <div class="chat-meta"><span>白泽</span><span class="chat-time">思考中</span></div>
         <div class="chat-thinking"><i class="chat-spinner"></i>正在处理你的指令…</div>
       </div>
     </div>
 
+    <!-- 输入条：占位符 + 工具入口 + 发送（v4 无分隔线，融入主区） -->
     <div class="chat-compose">
+      <div class="chat-tools">
+        <button class="chat-tool" title="附加文件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8.5V3.5a1.5 1.5 0 0 0-3 0v5L8.5 11.5a1.5 1.5 0 1 0 2 2L14 9.5h2a1.5 1.5 0 0 0 0-3Z"/></svg></button>
+        <button class="chat-tool" title="从知识库引用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h9l5 5v10h-14z"/><path d="M14 4.5v5h5"/></svg></button>
+        <button class="chat-tool" title="调用浏览器"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.8 5.6 3.8 8.5s-1.3 5.9-3.8 8.5c-2.5-2.6-3.8-5.6-3.8-8.5s1.3-5.9 3.8-8.5Z"/></svg></button>
+      </div>
       <NInput
         v-model:value="input"
         type="textarea"
         :autosize="{ minRows: 1, maxRows: 4 }"
-        placeholder="输入指令，回车发送（Shift+Enter 换行）"
+        placeholder="向白泽提问…（回车发送，Shift+回车换行）"
         @keyup.enter.exact.prevent="send"
       />
-      <NButton type="primary" :loading="busy" @click="send">发送</NButton>
+      <NButton type="primary" :loading="busy" @click="send" :disabled="!input.trim()">发送</NButton>
+      <NButton v-if="history.length" quaternary size="small" @click="clear" title="清空对话">清空</NButton>
     </div>
   </div>
 </template>
 
 <style>
 .chat-page { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.chat-box { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 2px 2px 16px; }
+.chat-box { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding: 8px 2px 20px; }
 .chat-empty { margin: auto 0; }
 
-.chat-msg { max-width: 86%; padding: 10px 14px; border-radius: 6px; border-left: 2px solid transparent; }
-.chat-user { align-self: flex-end; background: var(--accent-soft); border-left-color: var(--accent); }
-.chat-assistant { align-self: flex-start; background: var(--surface-2); }
+/* 空态 */
+.bz-empty-mark { width: 72px; height: 72px; border-radius: 18px; margin-bottom: 18px; }
+.bz-empty-title { font-size: 17px; font-weight: 600; color: var(--fg); }
+.bz-empty-desc { margin-top: 8px; font-size: 13px; color: var(--fg-3); line-height: 1.6; }
+.bz-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 20px; }
+.bz-chip-item {
+  padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--fg-2); font-family: var(--font); font-size: 12px;
+  cursor: pointer; transition: border-color 120ms, color 120ms;
+}
+.bz-chip-item:hover { border-color: var(--accent); color: var(--accent); }
+
+/* 消息 */
+.chat-msg { display: flex; flex-direction: column; max-width: 720px; }
+.chat-user { align-self: flex-end; align-items: flex-end; }
+.chat-assistant { align-self: flex-start; }
+.chat-ava { width: 26px; height: 26px; border-radius: 7px; flex: none; margin-bottom: 6px; }
 .chat-meta {
-  display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+  display: flex; align-items: center; gap: 8px; margin-bottom: 5px;
   font-family: var(--mono); font-size: 11px; color: var(--fg-3); letter-spacing: .02em;
 }
 .chat-time { font-variant-numeric: tabular-nums; }
-.chat-text { font-size: 14px; line-height: 1.6; color: var(--fg); white-space: pre-wrap; word-break: break-word; }
-.chat-msg.err { border-left-color: var(--err); }
-.chat-msg.err .chat-text { color: var(--err); }
-.chat-thinking { font-size: 14px; color: var(--fg-2); }
+.chat-text {
+  font-size: 14px; line-height: 1.65; color: var(--fg); white-space: pre-wrap; word-break: break-word;
+  padding: 10px 14px; border-radius: 14px;
+}
+.chat-user .chat-text { background: var(--ub, #e9edf3); color: var(--ub-fg, var(--fg)); border-bottom-right-radius: 4px; }
+.chat-assistant .chat-text { background: var(--surface-2); border-bottom-left-radius: 4px; }
+.chat-msg.err .chat-text { background: color-mix(in srgb, var(--err) 10%, transparent); color: var(--err); }
+.chat-thinking { font-size: 14px; color: var(--fg-2); display: flex; align-items: center; }
 .chat-spinner {
-  display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px;
+  display: inline-block; width: 12px; height: 12px; margin-right: 8px; flex: none;
   border-radius: 50%; border: 2px solid var(--line-strong); border-top-color: var(--accent);
   animation: chspin .8s linear infinite;
 }
 @keyframes chspin { to { transform: rotate(360deg); } }
 
+/* 输入条：v4 一体化，无分隔线 */
 .chat-compose {
-  flex: none; display: flex; align-items: flex-end; gap: 8px;
-  padding-top: 12px; border-top: 1px solid var(--line);
+  flex: none; display: flex; align-items: flex-end; gap: 10px;
+  padding: 10px 2px 16px;
 }
+.chat-tools { display: flex; flex-direction: column; gap: 2px; }
+.chat-tool {
+  width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+  border: none; background: transparent; color: var(--fg-3); cursor: pointer; border-radius: 8px;
+  transition: background 120ms, color 120ms;
+}
+.chat-tool:hover { background: var(--surface-2); color: var(--fg); }
+.chat-tool svg { width: 16px; height: 16px; }
 .chat-compose .n-input { flex: 1; }
-.chat-compose .n-input .n-input-wrapper { min-height: 36px; align-items: center; }
-.chat-compose .n-input textarea { padding-top: 8px; padding-bottom: 8px; }
+.chat-compose .n-input .n-input-wrapper { min-height: 40px; align-items: center; border-radius: 14px; }
 </style>

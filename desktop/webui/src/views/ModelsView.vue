@@ -114,7 +114,7 @@ onMounted(refresh);
 .radar { width: 140px; height: 140px; }
 .ring { fill: none; stroke: var(--bz-line, #e2e2e2); stroke-width: 0.5; }
 .shape {
-  fill: rgba(80, 120, 255, 0.25); stroke: #5068ff; stroke-width: 1.2;
+  fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2;
 }
 .axis-label { fill: var(--bz-muted, #888); }
 .model-name { font-weight: 600; font-size: 13px; }

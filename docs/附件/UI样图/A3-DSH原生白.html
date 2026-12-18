@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><style>
+:root{
+ --font:-apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --app:#FFFFFF;--side:#F7F8FA;--surface:#FFFFFF;--top:#FFFFFF;
+ --line:#E5E7EB;--line-strong:#D1D5DB;
+ --text:#111827;--text2:#6B7280;--text3:#9CA3AF;
+ --accent:#2563EB;--accent-soft:rgba(37,99,235,.09);--accent-ink:#FFFFFF;
+ --user-bg:#2563EB;--user-fg:#FFFFFF;--ico:#CBD5E1;
+ --ok:#16A34A;--err:#DC2626;
+ --r-card:12px;--r-sm:8px;--r-pill:777px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--app);color:var(--text);-webkit-font-smoothing:antialiased}
+.app{display:flex;height:100vh;width:100vw;overflow:hidden}
+/* 侧栏 */
+.side{width:232px;min-width:232px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:0 0 12px}
+.brand{height:60px;display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:700;font-size:17px;letter-spacing:.02em}
+.brand .logo{width:26px;height:26px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
+.brand .ver{margin-left:auto;font-size:10px;font-weight:500;color:var(--text3);font-family:var(--mono)}
+.engine{margin:2px 12px 8px;padding:7px 10px;border:1px solid var(--line);border-radius:var(--r-sm);display:flex;align-items:center;gap:8px;font-size:11px;color:var(--text2);font-family:var(--mono)}
+.engine .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.nav{flex:1;overflow:hidden;padding:0 10px}
+.grp{font-size:10px;color:var(--text3);letter-spacing:.12em;margin:14px 8px 6px;font-weight:600}
+.item{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:var(--r-sm);color:var(--text2);font-size:13px;margin-bottom:2px}
+.item .ico{width:16px;height:16px;border-radius:5px;background:var(--ico);flex:none}
+.item.on{background:var(--accent-soft);color:var(--text);font-weight:600}
+.item.on .ico{background:var(--accent)}
+.side-foot{padding:10px 16px 0;border-top:1px solid var(--line);font-size:11px;color:var(--text3);display:flex;align-items:center;gap:7px}
+.side-foot .dot{width:6px;height:7px;border-radius:50%;background:var(--err)}
+/* 主区 */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--app)}
+.top{height:56px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:12px;background:var(--side)}
+.top .t{font-size:13px;font-weight:600}
+.top .sp{flex:1}
+.top .pill{font-size:11px;color:var(--text3);font-family:var(--mono);border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 12px}
+.chat{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:0 40px}
+.chat-head{padding:26px 0 18px}
+.chat-head h1{font-size:26px;font-weight:750;letter-spacing:-.02em}
+.chat-head p{color:var(--text2);font-size:13px;margin-top:6px}
+.msgs{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:16px;padding:6px 0}
+.msg{display:flex;gap:10px;max-width:82%}
+.msg.user{align-self:flex-end;flex-direction:row-reverse}
+.avatar{width:30px;height:30px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.msg.user .avatar{background:var(--accent);color:#fff}
+.msg.ai .ico{width:26px;height:26px;border-radius:9px;background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex:none}
+.bubble{padding:12px 15px;font-size:13px;line-height:1.65;border-radius:var(--r-card);max-width:560px}
+.msg.user .bubble{background:var(--user-bg);color:var(--user-fg);border-bottom-right-radius:6px}
+.msg.ai .bubble{background:var(--surface);border:1px solid var(--line);color:var(--text);border-bottom-left-radius:6px}
+.meta{font-size:10px;color:var(--text3);margin-top:5px;font-family:var(--mono)}
+.composer{margin:0 0 24px;border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--r-card);padding:14px 16px}
+.composer .ta{font-size:13px;color:var(--text);line-height:1.6;min-height:24px}
+.composer .ta.dim{color:var(--text3)}
+.composer .row{display:flex;align-items:center;margin-top:12px}
+.hint{font-size:11px;color:var(--text3)}
+.send{margin-left:auto;background:var(--accent);color:var(--accent-ink);border:none;border-radius:var(--r-sm);padding:8px 18px;font-size:12px;font-weight:600;font-family:var(--font);cursor:pointer}
+.badge{display:inline-block;font-size:10px;font-family:var(--mono);color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:var(--r-pill);margin-bottom:10px}
+
+</style></head><body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">泽</span>白泽<span class="ver">v0.10</span></div>
+    <div class="engine"><span class="dot"></span>自动 · 后端</div>
+    <nav class="nav">
+      <div class="grp">核心</div>
+      <div class="item on"><span class="ico"></span>对话</div>
+      <div class="item"><span class="ico"></span>会话</div>
+      <div class="item"><span class="ico"></span>持续目标</div>
+      <div class="item"><span class="ico"></span>设备</div>
+      <div class="item"><span class="ico"></span>任务与审批</div>
+      <div class="item"><span class="ico"></span>电脑文件</div>
+      <div class="item"><span class="ico"></span>浏览器</div>
+      <div class="grp">知识</div>
+      <div class="item"><span class="ico"></span>独立知识库</div>
+      <div class="item"><span class="ico"></span>记忆星图</div>
+      <div class="grp">协作</div>
+      <div class="item"><span class="ico"></span>账号与共享</div>
+      <div class="item"><span class="ico"></span>冲突协商</div>
+      <div class="grp">能力</div>
+      <div class="item"><span class="ico"></span>模型通道</div>
+      <div class="item"><span class="ico"></span>技能</div>
+    </nav>
+    <div class="side-foot"><span class="dot"></span>未配置后端</div>
+  </aside>
+  <main class="main">
+    <div class="top"><span class="t">对话</span><span class="sp"></span><span class="pill">自动 · 后端</span><span class="pill">22:35</span></div>
+    <div class="chat">
+      <div class="chat-head"><span class="badge">新建会话</span><h1>对话</h1><p>直接对白泽说话 —— 它能调用文件、知识、浏览器与设备工具。</p></div>
+      <div class="msgs">
+        <div class="msg user"><div class="avatar">我</div><div><div class="bubble">帮我把今天待办里关于白泽 UI 重构的条目整理成一个清单</div><div class="meta">22:34</div></div></div>
+        <div class="msg ai"><div class="ico">泽</div><div><div class="bubble">好，我从「任务与审批」里筛出了 3 条与 UI 重构相关的待办：① 定设计系统与组件库；② 对话页样板先行；③ 桌面 24 页 + 手机 7 页迁移。要我按优先级排个顺序吗？</div><div class="meta">22:34 · 用时 2.1s</div></div></div>
+        <div class="msg user"><div class="avatar">我</div><div><div class="bubble">要，先给我看几种界面风格</div><div class="meta">22:35</div></div></div>
+        <div class="msg ai"><div class="ico">泽</div><div><div class="bubble">已经准备了 4 套方向：Today 天空蓝 / Trae 极简白 / DSH 原生白 / 清亮深色。你可以在样图里直接对比，选中后我再动手重构。</div><div class="meta">22:35 · 用时 1.4s</div></div></div>
+      </div>
+      <div class="composer">
+        <div class="ta">整理一下今天的待办</div>
+        <div class="row"><span class="hint">Enter 发送 · Shift+Enter 换行</span><button class="send">发送 →</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+</body></html>

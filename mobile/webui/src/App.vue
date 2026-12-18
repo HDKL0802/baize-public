@@ -74,28 +74,32 @@ const ICONS = {
 
 <style>
 /* ---------- 墨玉 · 东方蓝图 设计令牌 ---------- */
-:root {
-  --bg: #070807; --bg-elev: #0E100E; --surface: #0E100E;
-  --surface-2: #131614; --surface-3: #181C18;
-  --line: #1F231F; --line-strong: #2A2F28;
-  --fg: #E6E1D6; --fg-2: #A6A296; --fg-3: #6F6C62;
-  --accent: #3BE0C4; --accent-2: #7CEBD8;
-  --accent-soft: rgba(59, 224, 196, .10); --accent-ink: #05221D;
-  --ok: #52C07A; --warn: #D9A45B; --err: #E5765B;
+/* v4「清亮 · 天青」设计令牌：白底天蓝强调、深浅双主题 */
+:root, [data-theme="dark"] {
+  --bg: #0b0e14; --bg-elev: #0e121a; --surface: #141821;
+  --surface-2: #1c2230; --surface-3: #232b3b;
+  --line: rgba(220,228,240,.10); --line-strong: rgba(220,228,240,.17);
+  --fg: #e8ecf3; --fg-2: #9aa6b8; --fg-3: #6c788d;
+  --accent: #4da3ff; --accent-2: #6cb6ff;
+  --accent-soft: rgba(77,163,255,.14); --accent-ink: #08131f;
+  --ok: #3fbf87; --warn: #e5a23c; --err: #e5484d;
+  --font: "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --side: #0e121a;
   /* 兼容旧变量 */
   --line-2: var(--line-strong);
-  --card-radius: 2px; --ctrl-radius: 2px; --nav-h: 56px;
+  --card-radius: 14px; --ctrl-radius: 10px; --nav-h: 56px;
   --ease-in: cubic-bezier(.2, 0, 0, 1);
   --ease-out: cubic-bezier(.4, 0, 1, 1);
 }
 [data-theme="light"] {
-  --bg: #F2ECE0; --bg-elev: #FAF6EC; --surface: #FAF6EC;
-  --surface-2: #EFE8DA; --surface-3: #E4DCCB;
-  --line: #E0D7C5; --line-strong: #D1C7B3;
-  --fg: #17150F; --fg-2: #55524A; --fg-3: #7B776B;
-  --accent: #0B6E63; --accent-2: #0F8A7E;
-  --accent-soft: rgba(11, 110, 99, .10); --accent-ink: #FAF6EC;
-  --ok: #2F7A45; --warn: #96601F; --err: #B23B27;
+  --bg: #f4f7fb; --bg-elev: #eef2f7; --surface: #ffffff;
+  --surface-2: #eef2f7; --surface-3: #e4ebf4;
+  --line: rgba(18,28,45,.09); --line-strong: rgba(18,28,45,.15);
+  --fg: #16202e; --fg-2: #4b5a6e; --fg-3: #8793a5;
+  --accent: #0a84ff; --accent-2: #3a9bff;
+  --accent-soft: rgba(10,132,255,.10); --accent-ink: #ffffff;
+  --ok: #22a06b; --warn: #d97706; --err: #e5484d;
+  --side: #eef2f7;
 }
 
 * { box-sizing: border-box; }
@@ -103,7 +107,7 @@ html, body, #app { height: 100%; margin: 0; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font: 14px/1.55 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font: 14px/1.55 var(--font);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
@@ -341,7 +345,7 @@ textarea.m-input { height: auto; min-height: 76px; padding: 10px 12px; resize: n
   font-size: 12px;
   padding: 40px 0;
 }
-.m-empty svg { width: 40px; height: 40px; opacity: .7; }
+.m-empty-mark { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 6px; }
 .m-empty p { margin: 0; }
 
 /* ---------- 底部弹层 ---------- */

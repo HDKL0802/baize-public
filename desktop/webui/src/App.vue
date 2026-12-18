@@ -37,21 +37,23 @@ onBeforeUnmount(() => {
 });
 
 // 与 CSS 变量同源的一套 token，供 Naive 组件计算 themeOverrides
+/* v4「清亮 · 天青」设计令牌（与样图一致；白底天蓝强调，深浅双主题）。
+   变量名沿用旧名，views 里的 var(--xxx) 无需改即可跟随新主题。 */
 const DARK = {
-  bg: '#070807', bgElev: '#0E100E', surface: '#0E100E', surface2: '#131614', surface3: '#181C18',
-  line: '#1F231F', lineStrong: '#2A2F28',
-  fg: '#E6E1D6', fg2: '#A6A296', fg3: '#6F6C62',
-  accent: '#3BE0C4', accent2: '#7CEBD8', accentSoft: 'rgba(59,224,196,.10)', accentInk: '#05221D',
-  ok: '#52C07A', warn: '#D9A45B', err: '#E5765B',
+  bg: '#0b0e14', bgElev: '#0e121a', surface: '#141821', surface2: '#1c2230', surface3: '#232b3b',
+  line: 'rgba(220,228,240,.10)', lineStrong: 'rgba(220,228,240,.17)',
+  fg: '#e8ecf3', fg2: '#9aa6b8', fg3: '#6c788d',
+  accent: '#4da3ff', accent2: '#6cb6ff', accentSoft: 'rgba(77,163,255,.14)', accentInk: '#08131f',
+  ok: '#3fbf87', warn: '#e5a23c', err: '#e5484d',
 };
 const LIGHT = {
-  bg: '#F2ECE0', bgElev: '#FAF6EC', surface: '#FAF6EC', surface2: '#EFE8DA', surface3: '#E4DCCB',
-  line: '#E0D7C5', lineStrong: '#D1C7B3',
-  fg: '#17150F', fg2: '#55524A', fg3: '#7B776B',
-  accent: '#0B6E63', accent2: '#0F8A7E', accentSoft: 'rgba(11,110,99,.10)', accentInk: '#FAF6EC',
-  ok: '#2F7A45', warn: '#96601F', err: '#B23B27',
+  bg: '#f4f7fb', bgElev: '#eef2f7', surface: '#ffffff', surface2: '#eef2f7', surface3: '#e4ebf4',
+  line: 'rgba(18,28,45,.09)', lineStrong: 'rgba(18,28,45,.15)',
+  fg: '#16202e', fg2: '#4b5a6e', fg3: '#8793a5',
+  accent: '#0a84ff', accent2: '#3a9bff', accentSoft: 'rgba(10,132,255,.10)', accentInk: '#ffffff',
+  ok: '#22a06b', warn: '#d97706', err: '#e5484d',
 };
-const FONT = '-apple-system, "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+const FONT = '"Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif';
 
 function buildOverrides(t) {
   return {
@@ -63,11 +65,11 @@ function buildOverrides(t) {
       textColorBase: t.fg, textColor1: t.fg, textColor2: t.fg2, textColor3: t.fg3,
       textColorDisabled: t.fg3, placeholderColor: t.fg3,
       fontFamily: FONT, fontSize: '14px', fontSizeSmall: '12px',
-      borderRadius: '2px', borderRadiusSmall: '2px',
+      borderRadius: '10px', borderRadiusSmall: '6px',
       heightSmall: '32px', heightMedium: '36px', heightLarge: '40px',
     },
     Button: {
-      borderRadiusTiny: '2px', borderRadiusSmall: '2px', borderRadiusMedium: '2px', borderRadiusLarge: '2px',
+      borderRadiusTiny: '6px', borderRadiusSmall: '8px', borderRadiusMedium: '10px', borderRadiusLarge: '14px',
       heightSmall: '32px', heightMedium: '36px', heightLarge: '40px',
       fontWeight: '500', fontWeightStrong: '600',
       colorPrimary: t.accent, colorHoverPrimary: t.accent, colorPressedPrimary: t.accent2, colorFocusPrimary: t.accent,
@@ -79,7 +81,7 @@ function buildOverrides(t) {
       border: '1px solid ' + t.line, borderHover: '1px solid ' + t.accent, borderPressed: '1px solid ' + t.accent2,
     },
     Input: {
-      borderRadius: '2px', heightSmall: '32px', heightMedium: '34px', heightLarge: '36px',
+      borderRadius: '10px', heightSmall: '32px', heightMedium: '36px', heightLarge: '40px',
       color: t.surface2, colorFocus: t.surface2,
       border: '1px solid ' + t.line, borderHover: '1px solid ' + t.lineStrong, borderFocus: '1px solid ' + t.accent,
       borderDisabled: '1px solid ' + t.line,
@@ -87,18 +89,18 @@ function buildOverrides(t) {
       textColor: t.fg, caretColor: t.accent, placeholderColor: t.fg3,
     },
     Card: {
-      borderRadius: '2px', color: t.surface, borderColor: t.line,
+      borderRadius: '14px', color: t.surface, borderColor: t.line,
       titleFontSizeMedium: '13px', titleFontWeight: '600', paddingMedium: '16px',
     },
     Table: {
-      borderRadius: '2px', borderColor: t.line,
+      borderRadius: '10px', borderColor: t.line,
       thColor: t.surface2, tdColor: t.surface, tdColorHover: t.surface2,
       thTextColor: t.fg3, tdTextColor: t.fg, thFontWeight: '600',
       thHeightMedium: '40px', tdHeightMedium: '44px', fontSizeMedium: '13px',
     },
-    Tag: { borderRadius: '2px', color: t.surface2, textColor: t.fg2, border: '1px solid ' + t.line },
-    Checkbox: { borderRadius: '2px', textColor: t.fg2 },
-    Radio: { buttonBorderRadius: '2px' },
+    Tag: { borderRadius: '6px', color: t.surface2, textColor: t.fg2, border: '1px solid ' + t.line },
+    Checkbox: { borderRadius: '6px', textColor: t.fg2 },
+    Radio: { buttonBorderRadius: '6px' },
   };
 }
 const themeOverrides = computed(() => buildOverrides(themeRef.value === darkTheme ? DARK : LIGHT));
@@ -129,6 +131,22 @@ const ICON_PATHS = {
 };
 function iconPaths(id) { return ICON_PATHS[id] || ['M12 4.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Z']; }
 
+
+// 主题三态切换（浅色 / 深色 / 跟随系统），与 main.js 的 window.__bzTheme 同源
+const themePref = ref((() => { try { return localStorage.getItem('bz_theme') || 'system'; } catch (e) { return 'system'; } })());
+const themeLabel = computed(() => ({ light: '浅色', dark: '深色', system: '跟随系统' }[themePref.value] || '跟随系统'));
+const themeTip = computed(() => '当前：' + themeLabel.value + '（点击切换）');
+const themeIcon = computed(() => ({
+  light: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  dark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>',
+  system: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+}[themePref.value]));
+function cycleTheme() {
+  const order = ['light', 'dark', 'system'];
+  const next = order[(order.indexOf(themePref.value) + 1) % order.length];
+  themePref.value = next;
+  if (window.__bzTheme && window.__bzTheme.setPref) window.__bzTheme.setPref(next);
+}
 // 双引擎徽标：本地引擎活着=「本地引擎」绿点；否则按模式显示远程后端/自动
 const engineBadgeText = computed(() => {
   if (conn.engineLocalAlive) return '本地引擎';
@@ -144,6 +162,17 @@ const engineBadgeTitle = computed(() => {
   <NConfigProvider :theme="themeRef" :theme-overrides="themeOverrides" class="bz-provider">
     <div class="bz-layout" :class="{ mini: conn.mini }">
       <aside class="bz-sidebar">
+        <div class="bz-brand">
+          <img class="bz-brand-mark" src="/bz-mark.png" alt="白泽" />
+          <div class="bz-brand-txt"><b>白泽</b><span>智能体主控台</span></div>
+          <button class="bz-theme-btn" :title="themeTip" @click="cycleTheme" :aria-label="'切换主题：' + themeLabel">
+            <span v-html="themeIcon"></span>
+          </button>
+        </div>
+        <button class="bz-new" @click="openApp('chat')" title="新建对话">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>新建对话</span>
+        </button>
         <nav class="bz-nav">
           <template v-for="g in NAV" :key="g.title">
             <div class="bz-nav-grp">{{ g.title }}</div>
@@ -207,31 +236,43 @@ const engineBadgeTitle = computed(() => {
 
 <style>
 /* 设计系统「墨玉 · 东方蓝图」：深色默认，浅色按 data-theme 覆盖 */
-:root {
-  --bg: #070807; --bg-elev: #0E100E; --surface: #0E100E; --surface-2: #131614; --surface-3: #181C18;
-  --line: #1F231F; --line-strong: #2A2F28;
-  --fg: #E6E1D6; --fg-2: #A6A296; --fg-3: #6F6C62;
-  --accent: #3BE0C4; --accent-2: #7CEBD8; --accent-soft: rgba(59,224,196,.10); --accent-ink: #05221D;
-  --ok: #52C07A; --warn: #D9A45B; --err: #E5765B;
-  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
-  /* 旧变量名保留为别名，避免遗漏的引用变成无效色 */
+/* v4「清亮 · 天青」设计令牌：白底天蓝强调、深浅双主题、圆角分级、细线无重阴影 */
+:root, [data-theme="dark"] {
+  --bg: #0b0e14; --bg-elev: #0e121a; --surface: #141821; --surface-2: #1c2230; --surface-3: #232b3b;
+  --line: rgba(220,228,240,.10); --line-strong: rgba(220,228,240,.17);
+  --fg: #e8ecf3; --fg-2: #9aa6b8; --fg-3: #6c788d;
+  --accent: #4da3ff; --accent-2: #6cb6ff; --accent-soft: rgba(77,163,255,.14); --accent-ink: #08131f;
+  --ok: #3fbf87; --warn: #e5a23c; --err: #e5484d;
+  --ub: #222b3a; --ub-fg: #e8ecf3;
+  --mono: "SF Mono", "JetBrains Mono", Consolas, monospace;
+  --font: "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+  --side: #0e121a; --side-line: rgba(220,228,240,.08);
+  --r-xs: 6px; --r-sm: 10px; --r-card: 14px; --r-panel: 18px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --nav-h: 40px;
   --fg2: var(--fg-2); --fg3: var(--fg-3); --panel: var(--surface); --card: var(--surface);
+  /* 兼容部分 views 的 --bz-* 别名（深色下不再落到浅色 fallback） */
+  --bz-line: var(--line); --bz-hover: var(--surface-2); --bz-accent: var(--accent);
+  --bz-muted: var(--fg-3); --bz-text-2: var(--fg-2); --bz-text: var(--fg);
 }
 [data-theme="light"] {
-  --bg: #F2ECE0; --bg-elev: #FAF6EC; --surface: #FAF6EC; --surface-2: #EFE8DA; --surface-3: #E4DCCB;
-  --line: #E0D7C5; --line-strong: #D1C7B3;
-  --fg: #17150F; --fg-2: #55524A; --fg-3: #7B776B;
-  --accent: #0B6E63; --accent-2: #0F8A7E; --accent-soft: rgba(11,110,99,.10); --accent-ink: #FAF6EC;
-  --ok: #2F7A45; --warn: #96601F; --err: #B23B27;
+  --side: #eef2f7; --side-line: rgba(18,28,45,.06);
+  --bg: #f4f7fb; --bg-elev: #eef2f7; --surface: #ffffff; --surface-2: #eef2f7; --surface-3: #e4ebf4;
+  --line: rgba(18,28,45,.09); --line-strong: rgba(18,28,45,.15);
+  --fg: #16202e; --fg-2: #4b5a6e; --fg-3: #8793a5;
+  --accent: #0a84ff; --accent-2: #3a9bff; --accent-soft: rgba(10,132,255,.10); --accent-ink: #ffffff;
+  --ok: #22a06b; --warn: #d97706; --err: #e5484d;
+  --ub: #e9edf3; --ub-fg: #16202e;
 }
 
 * { box-sizing: border-box; }
 html, body, #app { height: 100%; margin: 0; }
 body {
   background: var(--bg); color: var(--fg);
-  font: 400 14px/1.55 -apple-system, "Segoe UI Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font: 400 14px/1.55 var(--font);
   -webkit-font-smoothing: antialiased;
 }
+/* v4 全局 focus 环（键盘可达性） */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .bz-provider { height: 100%; }
 .n-button { min-width: 0; }
 ::selection { background: var(--accent-soft); color: var(--fg); }
@@ -241,9 +282,31 @@ body {
 
 /* 侧栏 */
 .bz-sidebar {
-  width: 236px; min-width: 236px; display: flex; flex-direction: column;
-  background: var(--bg-elev); border-right: 1px solid var(--line);
+  width: 248px; min-width: 248px; display: flex; flex-direction: column;
+  background: var(--side, var(--bg-elev)); border-right: 1px solid var(--line);
 }
+/* 品牌位：V1 图标 + 站名 + 主题切换 */
+.bz-brand { display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 14px; flex: none; }
+.bz-brand-mark { width: 30px; height: 30px; border-radius: 8px; flex: none; }
+.bz-brand-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
+.bz-brand-txt b { font-size: 15px; font-weight: 600; color: var(--fg); letter-spacing: .02em; }
+.bz-brand-txt span { font-size: 10px; color: var(--fg-3); white-space: nowrap; }
+.bz-theme-btn {
+  width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--fg-2);
+  cursor: pointer; flex: none; transition: background 120ms, color 120ms;
+}
+.bz-theme-btn:hover { background: var(--surface-2); color: var(--fg); }
+.bz-theme-btn svg { width: 16px; height: 16px; }
+/* 显式新建对话：首页第一视觉入口 */
+.bz-new {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex: none;
+  height: 38px; margin: 0 12px 6px; border: 1px solid transparent; border-radius: 10px;
+  background: var(--accent); color: var(--accent-ink); font-family: var(--font); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: background 120ms;
+}
+.bz-new:hover { background: var(--accent-2); }
+.bz-new svg { width: 16px; height: 16px; }
 /* 引擎徽标（双引擎：本地引擎/远程后端/自动） */
 .bz-engine-badge {
   display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px;
@@ -256,12 +319,12 @@ body {
 /* 导航 */
 .bz-nav { flex: 1; overflow-y: auto; padding: 0 10px 12px; }
 .bz-nav-grp {
-  margin: 18px 6px 6px; font-size: 11px; color: var(--fg-3);
-  letter-spacing: .1em; line-height: 1.4;
+  margin: 12px 6px 4px; font-size: 11px; color: var(--fg-3);
+  letter-spacing: .08em; line-height: 1.4;
 }
 .bz-nav-item {
   position: relative; display: flex; align-items: center; gap: 10px;
-  height: 38px; padding: 0 10px; border-radius: 4px;
+  height: 40px; padding: 0 10px; border-radius: 8px;
   color: var(--fg-2); font-size: 13px; text-decoration: none; cursor: pointer;
   transition: background 120ms cubic-bezier(.2,0,0,1), color 120ms cubic-bezier(.2,0,0,1);
 }
@@ -291,8 +354,9 @@ body {
 
 /* 顶栏 */
 .bz-topbar {
+  /* v4：顶栏透明融入主区，去掉横线分层 */
   height: 52px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 0 24px; background: var(--bg-elev); border-bottom: 1px solid var(--line);
+  padding: 0 24px; background: transparent;
 }
 .bz-crumb { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .bz-crumb-brand { font-size: 12px; color: var(--fg-3); flex: none; }
@@ -320,10 +384,10 @@ body {
 .bz-page { max-width: 1120px; }
 .bz-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .bz-head-main { min-width: 0; }
-.bz-title { margin: 0; font-family: Georgia, "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif; font-size: 21px; font-weight: 500; line-height: 1.35; letter-spacing: .02em; color: var(--fg); }
+.bz-title { margin: 0; font-family: var(--font); font-size: 20px; font-weight: 600; line-height: 1.3; letter-spacing: 0; color: var(--fg); }
 .bz-sub { margin: 4px 0 0; font-size: 12px; color: var(--fg-3); line-height: 1.5; }
 .bz-head-actions { display: flex; align-items: center; gap: 8px; flex: none; padding-bottom: 2px; }
-.bz-card { background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: 16px; }
+.bz-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 .bz-card + .bz-card { margin-top: 14px; }
 .bz-empty { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 56px 24px; }
 .bz-empty-ico { width: 40px; height: 40px; color: var(--fg-3); margin-bottom: 14px; }
@@ -334,7 +398,7 @@ body {
 /* 全局轻提示（各页面 toast() 使用） */
 .bz-toast {
   position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 10000;
-  padding: 10px 16px; border-radius: 2px;
+  padding: 10px 16px; border-radius: 10px;
   background: var(--surface-3); border: 1px solid var(--line); color: var(--fg); font-size: 12px;
   box-shadow: 0 8px 28px rgba(0,0,0,.35);
   animation: bz-toast-in 200ms cubic-bezier(.2,0,0,1);

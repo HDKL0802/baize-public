@@ -3,11 +3,10 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
 
 export const NAV = [
-  { title: '核心', ids: ['chat', 'conversations', 'goals', 'devices', 'tasks', 'files', 'browser'] },
-  { title: '知识', ids: ['kb', 'memory', 'activity'] },
-  { title: '协作', ids: ['accounts', 'conflicts'] },
-  { title: '能力', ids: ['providers', 'models', 'mcp', 'channels', 'external', 'skills', 'plugins', 'persona', 'cron'] },
-  { title: '系统', ids: ['observe', 'backup', 'settings'] },
+  { title: '工作区', ids: ['chat', 'conversations', 'goals'] },
+  { title: '白泽专属', ids: ['devices', 'tasks', 'conflicts'] },
+  { title: '能力', ids: ['skills', 'plugins', 'persona', 'providers', 'models', 'mcp', 'channels', 'external', 'accounts'] },
+  { title: '自动化与资产', ids: ['cron', 'kb', 'memory', 'activity', 'files', 'browser', 'observe', 'backup', 'settings'] },
 ];
 
 // 各页面的标题（与旧 window.APPS 对齐）

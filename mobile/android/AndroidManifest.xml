@@ -37,7 +37,7 @@
     <application
         android:debuggable="true"
         android:label="白泽"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true"
         android:hardwareAccelerated="true"
         android:allowBackup="true"

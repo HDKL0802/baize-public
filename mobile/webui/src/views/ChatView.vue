@@ -23,7 +23,7 @@
       </div>
       <template v-else>
         <div class="chat-today">{{ dayLabel }}</div>
-        <div v-for="(m, i) in msgs" :key="i" :class="['msg-row', m.role === 'user' ? 'mine' : 'agent']">
+        <div v-for="(m, i) in msgs" :key="m.id" :class="['msg-row', m.role === 'user' ? 'mine' : 'agent']">
           <!-- 卡片消息 -->
           <div v-if="m.kind === 'card' && m.card" class="msg-card">
             <div class="m-card-title">{{ m.card.title || '确认' }}</div>
@@ -95,7 +95,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useStore } from '../store.js';
 import { agentRun, uid, fmtTime } from '../api.js';
 
@@ -128,11 +128,30 @@ function scrollBottom() {
   });
 }
 
-watch(msgs, scrollBottom, { deep: true, immediate: true });
+watch(msgs, scrollBottom, { immediate: true });
 
-function pushMsg(m) {
-  store.saveChat(msgs.value.concat(m));
+let saveTimer = null;
+let pendingMsgs = null;
+function queueSave() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    store.saveChat(pendingMsgs);
+    pendingMsgs = null;
+    saveTimer = null;
+  }, 500);
 }
+function pushMsg(m) {
+  pendingMsgs = msgs.value.concat(m);
+  queueSave();
+}
+onBeforeUnmount(() => {
+  if (pendingMsgs && saveTimer) {
+    clearTimeout(saveTimer);
+    store.saveChat(pendingMsgs);
+    pendingMsgs = null;
+    saveTimer = null;
+  }
+});
 
 async function onSend() {
   const text = draft.value.trim();
@@ -185,7 +204,8 @@ function onAttach(kind) {
 function onCardOk(m, i) {
   m.pending = false;
   m.cardResult = '已确认（演示）';
-  store.saveChat(msgs.value);
+  pendingMsgs = msgs.value;
+  queueSave();
   if (m.card.type === 'todo') {
     // 顺带把内容落到待办里
     const list = store.getTodos();

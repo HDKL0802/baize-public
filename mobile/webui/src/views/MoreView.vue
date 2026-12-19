@@ -96,7 +96,7 @@ function onOpen(f) {
 async function onRefreshApprovals() {
   const r = await agentApprovals();
   if (r.ok) {
-    const pending = (r.data && r.data.list) || r.data || [];
+    const pending = (r.data && (r.data.approvals || r.data.list)) || r.data || [];
     const n = Array.isArray(pending) ? pending.length : 0;
     store.pendingCount = n;
     store.toast(n ? '待审批 ' + n + ' 条' : '没有待审批', n ? 'warn' : 'ok');

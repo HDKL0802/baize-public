@@ -1,3 +1,9 @@
+## 0.14.2（补丁 · 手机卡顿修复 + Android 启动图标换白泽徽标）
+
+- 手机端：消息 watch 去掉 deep:true、saveChat 改 500ms 防抖、消息列表 key 改稳定 uid（修连续发送卡顿/整列重渲染）
+- Android 启动图标：旧待办矢量换成白泽徽标 mipmap PNG（mdpi~xxxhdpi 五档），manifest 改 @mipmap/ic_launcher；index.html theme-color 同步暖深 #141414
+- 桌面图标核实：exe 图标自 0.6.1 起即白泽徽标（rsrc.syso 内嵌与 icon.ico 一致），无需改动
+
 ## 0.14.1（补丁 · 强调色联动）
 
 - 手机聊天页顶部渐变改为绑定 `--accent`（color-mix 派生）：切换 6 套强调色预设时顶部色带随之变化，不再固定冷蓝与暖底打架；底部暖米渐变保留作品牌识别区。

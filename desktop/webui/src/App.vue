@@ -64,10 +64,13 @@ async function loadRecent() {
 const pendingCount = computed(() => conn.pendingCount);
 
 // 主题：main.js 把当前主题写到 data-theme，这里监听属性变化同步 Naive 主题
-const themeRef = ref(document.documentElement.getAttribute('data-theme') === 'light' ? lightTheme : darkTheme);
+// 0.14.0 修复：不能把 Naive 主题对象塞进 ref() 再与 darkTheme 比较 —— ref 会包一层 reactive Proxy，
+// 恒不相等导致 themeOverrides 永远走 LIGHT（深色下输入框发白的根因）。改为用字符串 themeMode 驱动。
+const themeMode = ref(document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+const themeRef = computed(() => (themeMode.value === 'light' ? lightTheme : darkTheme));
 let themeObserver = null;
 function syncTheme() {
-  themeRef.value = document.documentElement.getAttribute('data-theme') === 'light' ? lightTheme : darkTheme;
+  themeMode.value = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
   applyAccent();
 }
 
@@ -131,7 +134,8 @@ function buildOverrides(t, acc) {
     },
     Input: {
       borderRadius: '10px', heightSmall: '32px', heightMedium: '36px', heightLarge: '40px',
-      color: t.surface2, colorFocus: t.surface2,
+      /* 0.14.0：输入底色=卡片表面色（不再用 surface2 内嵌一层），整个输入区统一色调 */
+      color: t.surface, colorFocus: t.surface,
       border: '1px solid ' + t.line, borderHover: '1px solid ' + t.lineStrong, borderFocus: '1px solid ' + t.accent,
       borderDisabled: '1px solid ' + t.line,
       boxShadowFocus: '0 0 0 3px ' + t.accentSoft,
@@ -183,7 +187,7 @@ function setAccent(id) {
 // 设置页通过事件切换强调色（App.vue 统一落 CSS 变量 + Naive overrides）
 window.addEventListener('bz-accent', (e) => setAccent((e.detail && e.detail.id) || 'sky'));
 const themeOverrides = computed(() => {
-  const dark = themeRef.value === darkTheme;
+  const dark = themeMode.value === 'dark';
   return buildOverrides(dark ? DARK : LIGHT, accentFor(dark ? 'dark' : 'light'));
 });
 

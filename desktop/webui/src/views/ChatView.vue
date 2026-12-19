@@ -3,7 +3,7 @@
      后端 /api/agent/chat 接收 {text}，回 {reply}。支持多轮上下文（带 session）。 -->
 <script setup>
 import { ref, computed, onMounted, nextTick } from 'vue';
-import { NButton, NInput } from 'naive-ui';
+import { NButton, NInput, NSelect } from 'naive-ui';
 import { API } from '../api.js';
 
 const input = ref('');
@@ -122,32 +122,39 @@ onMounted(() => { scrollBottom(); loadProviders(); });
       </div>
     </div>
 
-    <!-- Composer（v5 样图）：模型卡片左下浮起 + 输入卡（工具行+输入+发送） -->
+    <!-- Composer（0.14.0）：整个输入区是一张整体卡，工具/模型/输入/发送共用同一表面色 -->
     <div class="chat-compose">
-      <NSelect
-        v-model:value="modelSel"
-        :options="modelOptions"
-        size="small"
-        class="chat-model"
-        placeholder="模型"
-        :consistent-menu-width="false"
-        title="选择本次对话的模型通道；自动=按 Router 路由"
-      />
       <div class="chat-card">
-        <div class="chat-tools">
+        <div class="composer-top">
           <button class="chat-tool" title="附加文件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8.5V3.5a1.5 1.5 0 0 0-3 0v5L8.5 11.5a1.5 1.5 0 1 0 2 2L14 9.5h2a1.5 1.5 0 0 0 0-3Z"/></svg></button>
           <button class="chat-tool" title="从知识库引用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h9l5 5v10h-14z"/><path d="M14 4.5v5h5"/></svg></button>
           <button class="chat-tool" title="调用浏览器"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.8 5.6 3.8 8.5s-1.3 5.9-3.8 8.5c-2.5-2.6-3.8-5.6-3.8-8.5s1.3-5.9 3.8-8.5Z"/></svg></button>
+          <span class="composer-sp"></span>
+          <NSelect
+            v-model:value="modelSel"
+            :options="modelOptions"
+            size="small"
+            class="chat-model"
+            placeholder="模型"
+            :consistent-menu-width="false"
+            title="选择本次对话的模型通道；自动=按 Router 路由"
+          />
+        </div>
+        <div class="composer-mid">
+          <NInput
+            v-model:value="input"
+            type="textarea"
+            :autosize="{ minRows: 1, maxRows: 4 }"
+            placeholder="向白泽提问…（回车发送，Shift+回车换行）"
+            @keyup.enter.exact.prevent="send"
+          />
+          <NButton type="primary" :loading="busy" @click="send" :disabled="!input.trim()" class="composer-send">发送</NButton>
+        </div>
+        <div class="composer-foot">
+          <span>Enter 发送 · Shift+Enter 换行</span>
+          <span class="composer-sp"></span>
           <span v-if="history.length" class="chat-clear" @click="clear" title="清空对话">清空</span>
         </div>
-        <NInput
-          v-model:value="input"
-          type="textarea"
-          :autosize="{ minRows: 1, maxRows: 4 }"
-          placeholder="向白泽提问…（回车发送，Shift+回车换行）"
-          @keyup.enter.exact.prevent="send"
-        />
-        <NButton type="primary" :loading="busy" @click="send" :disabled="!input.trim()">发送</NButton>
       </div>
     </div>
   </div>
@@ -199,29 +206,43 @@ onMounted(() => { scrollBottom(); loadProviders(); });
 }
 @keyframes chspin { to { transform: rotate(360deg); } }
 
-/* 输入条：v4 一体化，无分隔线 */
-.chat-compose {
-  flex: none; display: flex; align-items: flex-end; gap: 10px;
-  padding: 10px 2px 16px;
+/* Composer（0.14.0）：工具 + 模型 pill + 输入 + 发送全部在同一张卡、同一表面色 */
+.chat-compose { flex: none; padding: 10px 2px 16px; }
+.chat-card {
+  display: flex; flex-direction: column; gap: 6px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: 16px; padding: 8px 10px 8px 12px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 140ms var(--ease, ease), box-shadow 140ms var(--ease, ease);
 }
-.chat-tools { display: flex; flex-direction: column; gap: 2px; }
+.chat-card:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.composer-top { display: flex; align-items: center; gap: 2px; }
+.composer-sp { flex: 1; }
 .chat-tool {
   width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
-  border: none; background: transparent; color: var(--fg-3); cursor: pointer; border-radius: 8px;
+  border: none; background: transparent; color: var(--fg-3); cursor: pointer; border-radius: 9px;
   transition: background 120ms, color 120ms;
 }
 .chat-tool:hover { background: var(--surface-2); color: var(--fg); }
 .chat-tool svg { width: 16px; height: 16px; }
-/* 浮起输入卡（v5） */
-.chat-card {
-  flex: 1; display: flex; align-items: flex-end; gap: 10px;
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: 16px; padding: 8px 8px 8px 14px;
-  box-shadow: var(--shadow-sm);
-}
-.chat-card .n-input { flex: 1; }
-.chat-card .n-input .n-input-wrapper { min-height: 40px; align-items: center; border-radius: 12px; }
-.chat-clear { margin-left: auto; font-size: 12px; color: var(--fg-3); cursor: pointer; padding: 0 6px; align-self: center; }
+.chat-model { width: 176px; flex: none; }
+.chat-model .n-base-selection,
+.chat-model .n-base-selection .n-base-selection__border,
+.chat-model .n-base-selection .n-base-selection__state-border { border-radius: 999px !important; }
+.chat-model .n-base-selection { min-height: 28px !important; }
+.chat-model .n-base-selection .n-base-selection-label { height: 28px; line-height: 28px; font-size: 12px; padding: 0 10px; }
+.composer-mid { display: flex; align-items: flex-end; gap: 10px; }
+.composer-mid .n-input { flex: 1; min-width: 0; }
+/* 输入框自身不再画边/画底：整张卡是唯一的输入表面（深色不会再出现发白的内框） */
+.chat-card .n-input { background: transparent !important; }
+.chat-card .n-input .n-input-wrapper { min-height: 24px !important; padding: 0 !important; background: transparent !important; align-items: center; }
+.chat-card .n-input .n-input__border,
+.chat-card .n-input .n-input__state-border { display: none !important; }
+.chat-card .n-input.n-input--focus { box-shadow: none !important; }
+.chat-card .n-input .n-input__textarea-el { padding: 4px 0 !important; font-size: 14px; line-height: 1.55; }
+.composer-send { flex: none; height: 34px; min-height: 34px !important; border-radius: 10px; }
+.composer-foot { display: flex; align-items: center; gap: 10px; padding: 0 2px 0 4px; font-size: 11px; color: var(--fg-3); }
+.chat-clear { font-size: 11px; color: var(--fg-3); cursor: pointer; padding: 0 4px; }
 .chat-clear:hover { color: var(--err); }
 .chat-channel { color: var(--accent); }
 </style>

@@ -1,4 +1,4 @@
-<!-- 白泽手机端外壳：底栏三 tab（对话 / 知识库 / 其他功能） -->
+<!-- 白泽手机端外壳：底栏四 tab（对话 / 知识库 / 待办 / 更多） -->
 <script setup>
 import { ref, computed, watchEffect } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -13,15 +13,18 @@ const store = useStore();
 const currentTab = computed(() => {
   const name = route.name || '';
   if (name === 'chat') return 'chat';
-  if (['todo', 'vault', 'kb'].includes(name)) return 'kb';
-  if (['settings', 'more', 'plan'].includes(name)) return 'more';
+  if (name === 'kb') return 'kb';
+  if (name === 'todo') return 'todo';
+  if (['vault', 'settings', 'more', 'plan'].includes(name)) return 'more';
   return 'chat';
 });
+
+const isChat = computed(() => (route.name || '') === 'chat');
 
 const deviceStatus = ref(bzCoreStatus());
 
 function switchTab(tab) {
-  const map = { chat: '/chat', kb: '/kb', more: '/more' };
+  const map = { chat: '/chat', kb: '/kb', todo: '/todo', more: '/more' };
   router.push(map[tab] || '/chat');
 }
 
@@ -36,6 +39,7 @@ watchEffect(() => {
 
 const ICONS = {
   chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l1.6 3.9 3.9 1.6-3.9 1.6L12 14.5l-1.6-3.9L6.5 9l3.9-1.6L12 3.5z"/><path d="M18.5 15l.8 1.9 1.9.8-1.9.8-.8 1.9-.8-1.9-1.9-.8 1.9-.8.8-1.9z"/><path d="M4 15.5h3"/><path d="M4 18.5h5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h6M9 11h4"/></svg>',
   grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
 };
@@ -44,25 +48,28 @@ const ICONS = {
 <template>
   <div class="m-app">
     <!-- 主内容区 -->
-    <main class="m-main">
+    <main :class="['m-main', { 'is-chat': isChat }]">
       <router-view />
     </main>
 
     <!-- 底栏 -->
-    <nav class="m-bottom-nav">
-      <button
-        v-for="item in NAV"
-        :key="item.id"
-        :class="['m-nav-item', { on: currentTab === item.id }]"
-        @click="switchTab(item.id)"
-      >
-        <span class="m-nav-bar"></span>
-        <span class="m-nav-icon-wrap">
-          <span class="m-nav-icon" v-html="ICONS[item.icon] || ICONS.grid"></span>
-          <span v-if="item.id === 'more' && pendingCount > 0" class="m-badge">{{ badgeText }}</span>
-        </span>
-        <span class="m-nav-label">{{ item.label }}</span>
-      </button>
+    <nav :class="['m-bottom-nav', { 'is-chat': isChat }]">
+      <div class="m-nav-row">
+        <button
+          v-for="item in NAV"
+          :key="item.id"
+          :class="['m-nav-item', { on: currentTab === item.id }]"
+          @click="switchTab(item.id)"
+        >
+          <span class="m-nav-bar"></span>
+          <span class="m-nav-icon-wrap">
+            <span class="m-nav-icon" v-html="ICONS[item.icon] || ICONS.grid"></span>
+            <span v-if="item.id === 'todo' && pendingCount > 0" class="m-badge">{{ badgeText }}</span>
+          </span>
+          <span class="m-nav-label">{{ item.label }}</span>
+        </button>
+      </div>
+      <div v-if="isChat" class="m-nav-disc">内容由 AI 生成，请注意核实</div>
     </nav>
 
     <!-- 全局 toast -->
@@ -76,15 +83,18 @@ const ICONS = {
 /* ---------- 墨玉 · 东方蓝图 设计令牌 ---------- */
 /* v4「清亮 · 天青」设计令牌：白底天蓝强调、深浅双主题 */
 :root, [data-theme="dark"] {
-  --bg: #0b0e14; --bg-elev: #0e121a; --surface: #141821;
-  --surface-2: #1c2230; --surface-3: #232b3b;
-  --line: rgba(220,228,240,.10); --line-strong: rgba(220,228,240,.17);
-  --fg: #e8ecf3; --fg-2: #9aa6b8; --fg-3: #6c788d;
+  --bg: #141414; --bg-elev: #171717; --surface: #1f1f1f;
+  --surface-2: #232323; --surface-3: #282828;
+  --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.14);
+  --fg: #ececec; --fg-2: #a0a0a0; --fg-3: #737373;
+  --ub: #2a2a2a; --ub-fg: #ececec;
   --accent: #4da3ff; --accent-2: #6cb6ff;
   --accent-soft: rgba(77,163,255,.14); --accent-ink: #08131f;
   --ok: #3fbf87; --warn: #e5a23c; --err: #e5484d;
   --font: "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
-  --side: #0e121a;
+  --side: #171717;
+  --top-a: #1b2432; --top-b: #161b23;
+  --bot-a: rgba(43,32,23,0); --bot-b: #221a13; --bot-c: #2b2017;
   /* 兼容旧变量 */
   --line-2: var(--line-strong);
   --card-radius: 14px; --ctrl-radius: 10px; --nav-h: 56px;
@@ -106,10 +116,13 @@ const ICONS = {
   --surface-2: #f0eee8; --surface-3: #e8e6df;
   --line: #eae8e7; --line-strong: rgba(20,20,19,.14);
   --fg: rgba(20,20,19,.88); --fg-2: rgba(20,20,19,.65); --fg-3: rgba(20,20,19,.45);
+  --ub: #e8e6df; --ub-fg: rgba(20,20,19,.88);
   --accent: #0a84ff; --accent-2: #3a9bff;
   --accent-soft: rgba(10,132,255,.10); --accent-ink: #ffffff;
   --ok: #22a06b; --warn: #d97706; --err: #e5484d;
   --side: #f4f2ec;
+  --top-a: #CEE1F2; --top-b: #DCEAF6;
+  --bot-a: rgba(243,227,212,0); --bot-b: #F3E3D4; --bot-c: #F3D4B5;
   --ctl-sm: 32px; --ctl-md: 36px; --ctl-lg: 44px;
   --lh-row: 36px; --lh-row-lg: 44px;
   --ease: cubic-bezier(.4,0,.2,1); --dur-fast: 120ms; --dur: 180ms; --dur-slow: 240ms;
@@ -147,20 +160,45 @@ body {
   overflow-x: hidden;
   padding: 14px 16px calc(var(--nav-h) + env(safe-area-inset-bottom) + 8px);
 }
+.m-main.is-chat {
+  padding: 0;
+  overflow: hidden;
+}
 
 /* ---------- 底栏 ---------- */
 .m-bottom-nav {
   position: fixed;
   bottom: 0; left: 0; right: 0;
   height: calc(var(--nav-h) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
+  padding: 0 8px env(safe-area-inset-bottom);
   display: flex;
-  align-items: stretch;
-  gap: 8px;
-  padding: 0 8px;
+  flex-direction: column;
   background: var(--surface);
   border-top: 1px solid var(--line);
   z-index: 100;
+}
+.m-nav-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.m-bottom-nav.is-chat {
+  background: transparent;
+  border-top-color: transparent;
+  height: calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
+}
+.m-nav-disc {
+  flex: none;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 6px;
+  font-size: 10px;
+  letter-spacing: .02em;
+  color: var(--fg-3);
 }
 .m-nav-item {
   flex: 1;

@@ -51,7 +51,6 @@ export const useStore = defineStore('baize', {
   }),
 
   getters: {
-    settings: (s) => s.settings,
     todosList: (s) => s.todos,
     outboxCount: (s) => s.outbox.length,
     currentTheme: (s) => s.theme,

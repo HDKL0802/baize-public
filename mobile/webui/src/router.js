@@ -10,7 +10,8 @@ import PlanView from './views/PlanView.vue';
 export const NAV = [
   { id: 'chat', label: '对话', icon: 'chat' },
   { id: 'kb', label: '知识库', icon: 'book' },
-  { id: 'more', label: '其他功能', icon: 'grid' },
+  { id: 'todo', label: '待办', icon: 'check' },
+  { id: 'more', label: '更多', icon: 'grid' },
 ];
 
 export const router = createRouter({

@@ -210,7 +210,7 @@ onMounted(() => {
   word-break: break-word;
 }
 .bubble-user {
-  background: var(--ub, #e9edf3);
+  background: var(--ub, #e8e6df);
   color: var(--ub-fg, var(--fg));
 }
 .bubble-user .msg-time { text-align: right; }

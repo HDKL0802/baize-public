@@ -77,12 +77,12 @@ let themeWatch = null;
 const COLORS = {};
 function readColors() {
   const cs = getComputedStyle(document.documentElement);
-  COLORS.note = cs.getPropertyValue('--accent').trim() || '#3BE0C4';
-  COLORS.tag = cs.getPropertyValue('--warn').trim() || '#D9A45B';
-  COLORS.missing = cs.getPropertyValue('--err').trim() || '#E5765B';
-  COLORS.mute = cs.getPropertyValue('--fg-3').trim() || '#6F6C62';
-  COLORS.ink = cs.getPropertyValue('--fg').trim() || '#E6E1D6';
-  COLORS.line = cs.getPropertyValue('--line-strong').trim() || '#2A2F28';
+  COLORS.note = cs.getPropertyValue('--accent').trim() || '#4da3ff';
+  COLORS.tag = cs.getPropertyValue('--warn').trim() || '#e5a23c';
+  COLORS.missing = cs.getPropertyValue('--err').trim() || '#e5484d';
+  COLORS.mute = cs.getPropertyValue('--fg-3').trim() || '#737373';
+  COLORS.ink = cs.getPropertyValue('--fg').trim() || '#ececec';
+  COLORS.line = cs.getPropertyValue('--line-strong').trim() || 'rgba(255,255,255,.14)';
 }
 
 async function loadGraph() {
@@ -634,12 +634,12 @@ onBeforeUnmount(() => {
 }
 .mem-tabs-gap { flex: 1; }
 .mem-tab {
-  height: 30px; padding: 0 14px; border: 1px solid var(--line); border-radius: 2px;
+  height: 30px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px;
   background: transparent; color: var(--fg-2); font-family: inherit; font-size: 12px; cursor: pointer;
 }
 .mem-tab.on { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); }
 .mem-mini {
-  height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 2px;
+  height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px;
   background: transparent; color: var(--fg-3); font-family: inherit; font-size: 11px; cursor: pointer;
 }
 .mem-mini:hover { border-color: var(--accent); color: var(--fg); }
@@ -695,7 +695,7 @@ onBeforeUnmount(() => {
 .mem-item-tags, .mem-detail-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .mem-tag {
   display: inline-flex; align-items: center; gap: 4px;
-  padding: 1px 6px; border: 1px solid var(--line); border-radius: 2px;
+  padding: 1px 6px; border: 1px solid var(--line); border-radius: 10px;
   background: transparent; color: var(--fg-3); font-family: var(--mono); font-size: 10px; cursor: pointer;
 }
 .mem-tag:hover, .mem-tag.on { border-color: var(--accent); color: var(--accent); }
@@ -713,7 +713,7 @@ onBeforeUnmount(() => {
 .mem-detail-meta { margin-top: 4px; font-size: 10px; color: var(--fg-3); }
 .mem-detail-tags { margin-top: 10px; }
 .mem-content {
-  margin: 14px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: 2px;
+  margin: 14px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--surface-2); color: var(--fg-2);
   white-space: pre-wrap; word-break: break-word;
   font-family: var(--mono); font-size: 12px; line-height: 1.7;
@@ -723,7 +723,7 @@ onBeforeUnmount(() => {
 .mem-rel-title { font-size: 11px; color: var(--fg-3); letter-spacing: .06em; margin-bottom: 6px; }
 .mem-rel-item {
   display: block; width: 100%; text-align: left; padding: 5px 8px; margin-bottom: 4px;
-  border: 1px solid var(--line); border-radius: 2px; background: transparent;
+  border: 1px solid var(--line); border-radius: 10px; background: transparent;
   color: var(--fg-2); font-size: 11px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .mem-rel-item:hover { border-color: var(--accent); color: var(--fg); }

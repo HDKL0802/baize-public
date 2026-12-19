@@ -102,24 +102,24 @@ onMounted(refresh);
 
 <style scoped>
 .models-page { padding: 12px; }
-.models-sub { font-size: 12px; color: var(--bz-muted, #888); margin-left: 8px; }
+.models-sub { font-size: 12px; color: var(--bz-muted, #737373); margin-left: 8px; }
 .models-empty {
-  color: var(--bz-muted, #888); text-align: center; margin-top: 60px; padding: 0 24px;
+  color: var(--bz-muted, #737373); text-align: center; margin-top: 60px; padding: 0 24px;
 }
 .models-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .model-card {
-  border: 1px solid var(--bz-line, #e2e2e2); border-radius: 10px; padding: 8px;
+  border: 1px solid var(--bz-line, #eae8e7); border-radius: 10px; padding: 8px;
   display: flex; flex-direction: column; align-items: center; gap: 4px;
 }
 .radar { width: 140px; height: 140px; }
-.ring { fill: none; stroke: var(--bz-line, #e2e2e2); stroke-width: 0.5; }
+.ring { fill: none; stroke: var(--bz-line, #eae8e7); stroke-width: 0.5; }
 .shape {
   fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2;
 }
-.axis-label { fill: var(--bz-muted, #888); }
+.axis-label { fill: var(--bz-muted, #737373); }
 .model-name { font-weight: 600; font-size: 13px; }
 .model-nums {
   display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px;
-  color: var(--bz-muted, #888); justify-content: center;
+  color: var(--bz-muted, #737373); justify-content: center;
 }
 </style>

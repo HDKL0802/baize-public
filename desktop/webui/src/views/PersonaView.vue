@@ -219,7 +219,7 @@ onMounted(load);
 .pe-master { flex-direction: row; align-items: center; justify-content: space-between; }
 .pe-master-text { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--fg); min-width: 0; }
 .pe-note { font-size: 11px; color: var(--fg-3); word-break: break-all; }
-.pe-pre { margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--fg-2); white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12px; max-height: 360px; overflow: auto; }
+.pe-pre { margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--fg-2); white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12px; max-height: 360px; overflow: auto; }
 .pe-form { display: flex; flex-direction: column; gap: 10px; }
 .pe-form-head { display: flex; align-items: center; justify-content: space-between; }
 .pe-form-title { margin: 0; font-size: 13px; font-weight: 600; }
@@ -232,12 +232,12 @@ onMounted(load);
 .pe-item-main { min-width: 0; flex: 1; }
 .pe-item-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .pe-item-name { font-size: 13px; color: var(--fg); }
-.pe-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 2px; font-family: var(--mono); font-size: 10px; color: var(--fg-3); }
+.pe-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 10px; font-family: var(--mono); font-size: 10px; color: var(--fg-3); }
 .pe-badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
 .pe-badge.err { color: var(--err); border-color: color-mix(in srgb, var(--err) 40%, transparent); }
 .pe-item-preview { margin-top: 6px; font-size: 12px; color: var(--fg-2); line-height: 1.6; white-space: pre-wrap; }
 .pe-item-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: flex-end; flex: none; max-width: 380px; }
-.pe-del { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 12px; cursor: pointer; }
+.pe-del { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 12px; cursor: pointer; }
 .pe-del:hover { border-color: var(--err); color: var(--err); }
 .pe-builtin { padding: 10px 14px; font-size: 11px; color: var(--fg-3); border-top: 1px dashed var(--line); }
 

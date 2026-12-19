@@ -117,7 +117,7 @@ onMounted(refreshList);
 <style scoped>
 .goals-page { display: flex; height: 100%; }
 .goals-list {
-  width: 240px; flex: none; border-right: 1px solid var(--bz-line, #e2e2e2);
+  width: 240px; flex: none; border-right: 1px solid var(--bz-line, #eae8e7);
   padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
 }
 .goals-list-head { font-weight: 600; padding: 4px 6px 8px; }
@@ -125,10 +125,10 @@ onMounted(refreshList);
   padding: 8px; border-radius: 6px; cursor: pointer; font-size: 13px;
   display: flex; flex-direction: column; gap: 2px;
 }
-.goal-item:hover { background: var(--bz-hover, #f5f5f5); }
-.goal-item.on { background: var(--bz-hover, #eef3ff); }
+.goal-item:hover { background: var(--bz-hover, #f0eee8); }
+.goal-item.on { background: var(--bz-hover, #e8e6df); }
 .goal-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.goal-meta { font-size: 11px; color: var(--bz-muted, #888); }
+.goal-meta { font-size: 11px; color: var(--bz-muted, #737373); }
 .goal-new { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
 .goal-new-row { display: flex; gap: 6px; }
 .goal-main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 16px; }
@@ -136,10 +136,10 @@ onMounted(refreshList);
 .goal-status { font-size: 12px; margin-left: 8px; }
 .st-active { color: var(--ok); }
 .st-paused { color: var(--warn); }
-.st-done { color: var(--bz-muted, #888); }
+.st-done { color: var(--bz-muted, #737373); }
 .goal-actions { margin-left: auto; display: flex; gap: 6px; }
-.goal-note { flex: 1; overflow: auto; background: var(--bz-hover, #fafafa); border: 1px solid var(--bz-line, #e2e2e2); border-radius: 8px; padding: 12px; }
+.goal-note { flex: 1; overflow: auto; background: var(--bz-hover, #f0eee8); border: 1px solid var(--bz-line, #eae8e7); border-radius: 8px; padding: 12px; }
 .goal-note-title { font-weight: 600; margin-bottom: 8px; }
 .goal-note-body { white-space: pre-wrap; font: inherit; margin: 0; }
-.goal-empty { color: var(--bz-muted, #888); margin-top: 40px; text-align: center; }
+.goal-empty { color: var(--bz-muted, #737373); margin-top: 40px; text-align: center; }
 </style>

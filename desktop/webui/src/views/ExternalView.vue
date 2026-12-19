@@ -252,30 +252,30 @@ onMounted(load);
 .ext-x { border: 0; background: transparent; color: var(--fg-3); font-size: 18px; cursor: pointer; line-height: 1; }
 .ext-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ext-field { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--fg-3); }
-.ext-select { height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--fg); font-family: inherit; font-size: 13px; }
+.ext-select { height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--fg); font-family: inherit; font-size: 13px; }
 .ext-switches { display: flex; gap: 18px; flex-wrap: wrap; }
 .ext-switch { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--fg-2); }
 .ext-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ext-note { font-size: 11px; color: var(--fg-3); }
-.ext-result { margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--fg-2); white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12px; max-height: 320px; overflow: auto; }
+.ext-result { margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--fg-2); white-space: pre-wrap; word-break: break-word; font-family: var(--mono); font-size: 12px; max-height: 320px; overflow: auto; }
 .ext-list { padding: 0; overflow: hidden; }
 .ext-item { display: flex; gap: 12px; justify-content: space-between; padding: 14px; border-bottom: 1px solid var(--line); }
 .ext-item:last-child { border-bottom: 0; }
 .ext-item-main { min-width: 0; flex: 1; }
 .ext-item-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .ext-item-name { font-size: 13px; color: var(--fg); }
-.ext-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 2px; font-family: var(--mono); font-size: 10px; color: var(--fg-3); }
+.ext-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 10px; font-family: var(--mono); font-size: 10px; color: var(--fg-3); }
 .ext-badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
 .ext-badge.err { color: var(--err); border-color: color-mix(in srgb, var(--err) 40%, transparent); }
 .ext-item-meta { margin-top: 5px; font-size: 11px; color: var(--fg-3); word-break: break-all; }
 .ext-item-note { margin-top: 6px; font-size: 11px; color: var(--fg-3); }
 .ext-item-err { margin-top: 6px; font-size: 11px; color: var(--err); word-break: break-word; }
 .ext-item-actions { display: flex; flex-direction: column; gap: 6px; flex: none; align-items: stretch; }
-.ext-del { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 12px; cursor: pointer; }
+.ext-del { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 12px; cursor: pointer; }
 .ext-del:hover { border-color: var(--err); color: var(--err); }
 .ext-mono { font-family: var(--mono); }
 .ext-recent { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-.ext-rec { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); }
+.ext-rec { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
 .ext-rec-name { font-size: 12px; color: var(--fg); }
 .ext-rec-meta { font-size: 11px; color: var(--fg-3); font-family: var(--mono); }
 .ext-rec-body { flex-basis: 100%; display: flex; flex-direction: column; gap: 3px; }

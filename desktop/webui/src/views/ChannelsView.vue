@@ -255,7 +255,7 @@ onMounted(load);
 .ch-x { border: 0; background: transparent; color: var(--fg-3); font-size: 18px; cursor: pointer; line-height: 1; }
 .ch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ch-field { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: var(--fg-3); }
-.ch-select { height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--fg); font-family: inherit; font-size: 13px; }
+.ch-select { height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--fg); font-family: inherit; font-size: 13px; }
 .ch-switches { display: flex; gap: 18px; }
 .ch-switch { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--fg-2); }
 .ch-form-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -266,12 +266,12 @@ onMounted(load);
 .ch-item-main { min-width: 0; flex: 1; }
 .ch-item-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .ch-item-name { font-size: 13px; color: var(--fg); }
-.ch-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 2px; font-family: var(--mono); font-size: 10px; color: var(--fg-3); }
+.ch-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 10px; font-family: var(--mono); font-size: 10px; color: var(--fg-3); }
 .ch-badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
 .ch-item-meta { margin-top: 5px; font-size: 11px; color: var(--fg-3); word-break: break-all; }
 .ch-item-hint { margin-top: 6px; font-size: 11px; color: var(--fg-2); font-family: var(--mono); word-break: break-all; }
 .ch-item-actions { display: flex; flex-direction: column; gap: 6px; flex: none; align-items: stretch; }
-.ch-del { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 12px; cursor: pointer; }
+.ch-del { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 12px; cursor: pointer; }
 .ch-del:hover { border-color: var(--err); color: var(--err); }
 .ch-mono { font-family: var(--mono); }
 

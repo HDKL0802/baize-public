@@ -622,38 +622,38 @@ onMounted(() => { load(); loadTrae(); });
 .pl-note { font-size: 11px; color: var(--fg-3); }
 .pl-mono { font-family: var(--mono); }
 .pl-card { display: flex; flex-direction: column; gap: 10px; }
-.pl-src { display: flex; gap: 12px; justify-content: space-between; padding: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); }
+.pl-src { display: flex; gap: 12px; justify-content: space-between; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
 .pl-src-main { min-width: 0; flex: 1; }
 .pl-src-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .pl-src-name { font-size: 12px; color: var(--fg); }
 .pl-src-meta { margin-top: 4px; font-size: 11px; color: var(--fg-3); word-break: break-all; }
-.pl-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 2px; font-family: var(--mono); font-size: 10px; color: var(--fg-3); }
+.pl-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 10px; font-family: var(--mono); font-size: 10px; color: var(--fg-3); }
 .pl-badge.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
 .pl-badge.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
 .pl-err { margin-top: 5px; font-size: 11px; color: var(--err); word-break: break-word; }
-.pl-del { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 12px; cursor: pointer; }
+.pl-del { height: 26px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 12px; cursor: pointer; }
 .pl-del:hover { border-color: var(--err); color: var(--err); }
 .pl-tabs { display: flex; gap: 4px; }
-.pl-tab { padding: 3px 10px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 11px; cursor: pointer; }
+.pl-tab { padding: 3px 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 11px; cursor: pointer; }
 .pl-tab.on { border-color: var(--accent); color: var(--accent); }
 .pl-grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.pl-card-item { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); }
+.pl-card-item { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
 .pl-card-item-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .pl-item-name { font-size: 13px; color: var(--fg); }
 .pl-item-desc { font-size: 12px; color: var(--fg-2); line-height: 1.55; }
 .pl-item-meta { font-size: 11px; color: var(--fg-3); word-break: break-all; }
 .pl-item-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pl-inst { display: flex; gap: 12px; justify-content: space-between; padding: 10px; border: 1px solid var(--line); border-radius: 2px; }
+.pl-inst { display: flex; gap: 12px; justify-content: space-between; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
 .pl-inst-main { min-width: 0; flex: 1; }
 .pl-inst-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .pl-inst-actions { display: flex; gap: 6px; align-items: center; }
 
 /* 生态板块：同步表单 / 分步真实返回 / DSH 生态条目标注 */
-.pl-eco-form { display: flex; flex-direction: column; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); }
+.pl-eco-form { display: flex; flex-direction: column; gap: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
 .pl-eco-probe { justify-content: center; }
 .pl-eco-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; color: var(--fg-3); }
 .pl-eco-steps { display: flex; flex-direction: column; gap: 8px; }
-.pl-eco-step { padding: 8px 10px; border: 1px solid var(--line); border-left: 2px solid var(--warn); border-radius: 2px; background: var(--surface-2); }
+.pl-eco-step { padding: 8px 10px; border: 1px solid var(--line); border-left: 2px solid var(--warn); border-radius: 10px; background: var(--surface-2); }
 .pl-eco-step.ok { border-left-color: var(--ok); }
 .pl-eco-step-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 5px; font-size: 11px; color: var(--fg-2); }
 .pl-eco-line { font-size: 11px; color: var(--fg-3); line-height: 1.6; word-break: break-all; white-space: pre-wrap; }

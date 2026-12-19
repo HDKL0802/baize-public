@@ -260,17 +260,17 @@ onBeforeUnmount(() => clearInterval(timer));
 <style>
 .cf-page { display: flex; flex-direction: column; }
 .cf-toolbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
-.cf-select { height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface-2); color: var(--fg); font-family: inherit; font-size: 12px; }
+.cf-select { height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--fg); font-family: inherit; font-size: 12px; }
 .cf-check { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--fg-3); }
 .cf-count { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--fg-3); }
 .cf-cols { display: grid; grid-template-columns: 320px 1fr; gap: 14px; align-items: start; }
 .cf-list { padding: 6px; }
-.cf-row { display: block; width: 100%; text-align: left; padding: 10px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--fg-2); font-family: inherit; cursor: pointer; }
+.cf-row { display: block; width: 100%; text-align: left; padding: 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--fg-2); font-family: inherit; cursor: pointer; }
 .cf-row:hover { background: var(--surface-2); }
 .cf-row.on { border-color: var(--accent); background: var(--accent-soft); }
 .cf-row-main { display: flex; align-items: center; gap: 8px; }
 .cf-row-name { font-size: 13px; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cf-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 2px; font-family: var(--mono); font-size: 10px; color: var(--fg-3); flex: none; }
+.cf-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 10px; font-family: var(--mono); font-size: 10px; color: var(--fg-3); flex: none; }
 .cf-badge.open { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
 .cf-badge.resolved { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
 .cf-badge.mine { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }

@@ -220,7 +220,7 @@ onUnmounted(stop);
 
 <style>
 .ob-page { display: flex; flex-direction: column; gap: 14px; }
-.ob-tab { padding: 4px 10px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 11px; cursor: pointer; }
+.ob-tab { padding: 4px 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 11px; cursor: pointer; }
 .ob-tab.on { border-color: var(--accent); color: var(--accent); }
 .ob-err { color: var(--err); font-size: 12px; }
 .ob-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
@@ -235,7 +235,7 @@ onUnmounted(stop);
 .ob-note { font-size: 11px; color: var(--fg-3); }
 .ob-mono { font-family: var(--mono); }
 .ob-health { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
-.ob-health-item { padding: 8px 10px; border: 1px solid var(--line); border-left-width: 3px; border-radius: 2px; background: var(--surface-2); display: flex; flex-direction: column; gap: 3px; }
+.ob-health-item { padding: 8px 10px; border: 1px solid var(--line); border-left-width: 3px; border-radius: 10px; background: var(--surface-2); display: flex; flex-direction: column; gap: 3px; }
 .ob-health-item.ok { border-left-color: var(--ok); }
 .ob-health-item.warn { border-left-color: var(--warn); }
 .ob-health-item.err { border-left-color: var(--err); }

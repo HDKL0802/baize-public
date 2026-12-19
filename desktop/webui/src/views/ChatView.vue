@@ -188,7 +188,7 @@ onMounted(() => { scrollBottom(); loadProviders(); });
   font-size: 14px; line-height: 1.65; color: var(--fg); white-space: pre-wrap; word-break: break-word;
   padding: 10px 14px; border-radius: 14px;
 }
-.chat-user .chat-text { background: var(--ub, #e9edf3); color: var(--ub-fg, var(--fg)); border-bottom-right-radius: 4px; }
+.chat-user .chat-text { background: var(--ub, #e8e6df); color: var(--ub-fg, var(--fg)); border-bottom-right-radius: 4px; }
 .chat-assistant .chat-text { background: var(--surface-2); border-bottom-left-radius: 4px; }
 .chat-msg.err .chat-text { background: color-mix(in srgb, var(--err) 10%, transparent); color: var(--err); }
 .chat-thinking { font-size: 14px; color: var(--fg-2); display: flex; align-items: center; }

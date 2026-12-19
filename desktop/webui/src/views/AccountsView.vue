@@ -375,8 +375,8 @@ onMounted(refresh);
 .acc-me-label { font-size: 10px; color: var(--fg-3); letter-spacing: .08em; }
 .acc-me-name { margin-top: 3px; font-size: 15px; color: var(--fg); display: flex; align-items: center; gap: 8px; }
 .acc-me-groups { display: flex; gap: 6px; flex-wrap: wrap; }
-.acc-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 2px; color: var(--fg-3); font-family: var(--mono); font-size: 10px; }
-.acc-chip { padding: 3px 9px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--fg-2); font-family: inherit; font-size: 11px; cursor: pointer; }
+.acc-badge { padding: 1px 6px; border: 1px solid var(--line); border-radius: 10px; color: var(--fg-3); font-family: var(--mono); font-size: 10px; }
+.acc-chip { padding: 3px 9px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--fg-2); font-family: inherit; font-size: 11px; cursor: pointer; }
 .acc-chip:hover { border-color: var(--accent); color: var(--accent); }
 
 .acc-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
@@ -386,13 +386,13 @@ onMounted(refresh);
 .acc-user:first-child { border-top: 0; }
 .acc-user-main { min-width: 0; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 13px; }
 .acc-user-meta { font-size: 10px; color: var(--fg-3); }
-.acc-del { padding: 2px 8px; border: 1px solid transparent; border-radius: 2px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 11px; cursor: pointer; }
+.acc-del { padding: 2px 8px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--fg-3); font-family: inherit; font-size: 11px; cursor: pointer; }
 .acc-del:hover { border-color: var(--err); color: var(--err); }
 .acc-add { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .acc-add .n-input { min-width: 110px; }
 .acc-add-wrap { margin-top: 8px; }
 .acc-check { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--fg-3); }
-.acc-group { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 2px; background: transparent; color: var(--fg-2); font-family: inherit; font-size: 12px; cursor: pointer; margin-bottom: 6px; text-align: left; }
+.acc-group { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--fg-2); font-family: inherit; font-size: 12px; cursor: pointer; margin-bottom: 6px; text-align: left; }
 .acc-group:hover { border-color: var(--line-strong); }
 .acc-group.on { border-color: var(--accent); background: var(--accent-soft); color: var(--fg); }
 .acc-group-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

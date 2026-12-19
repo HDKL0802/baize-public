@@ -310,7 +310,7 @@ onBeforeUnmount(() => clearInterval(pollTimer));
 .br-sub { font-size: 10px; color: var(--fg-3); }
 .br-chip {
   display: inline-flex; align-items: center; height: 20px; padding: 0 8px; flex: 0 0 auto;
-  border: 1px solid var(--line); border-radius: 2px; color: var(--fg-3); font-size: 10px;
+  border: 1px solid var(--line); border-radius: 10px; color: var(--fg-3); font-size: 10px;
 }
 .br-chip.ok { border-color: var(--accent); color: var(--accent); }
 .br-chip.warn { border-color: var(--warn); color: var(--warn); }

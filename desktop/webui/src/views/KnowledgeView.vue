@@ -582,7 +582,7 @@ onMounted(loadList);
 .kb-tabs { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .kb-tabs-gap { flex: 1; }
 .kb-tab {
-  height: 30px; padding: 0 14px; border: 1px solid var(--line); border-radius: 2px;
+  height: 30px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px;
   background: transparent; color: var(--fg-2); font-family: inherit; font-size: 12px; cursor: pointer;
 }
 .kb-tab.on { background: var(--accent-soft); border-color: var(--accent); color: var(--fg); }
@@ -623,7 +623,7 @@ onMounted(loadList);
 .kb-item-tags, .kb-detail-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .kb-tag {
   display: inline-flex; align-items: center; gap: 4px;
-  padding: 1px 6px; border: 1px solid var(--line); border-radius: 2px;
+  padding: 1px 6px; border: 1px solid var(--line); border-radius: 10px;
   background: transparent; color: var(--fg-3); font-family: var(--mono); font-size: 10px; cursor: pointer;
 }
 .kb-tag:hover, .kb-tag.on { border-color: var(--accent); color: var(--accent); }
@@ -638,14 +638,14 @@ onMounted(loadList);
 .kb-detail-meta { margin-top: 4px; font-size: 10px; color: var(--fg-3); }
 .kb-detail-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .kb-mini {
-  height: 24px; padding: 0 8px; border: 1px solid var(--line); border-radius: 2px;
+  height: 24px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px;
   background: transparent; color: var(--fg-3); font-family: inherit; font-size: 11px; cursor: pointer;
 }
 .kb-mini.on { color: var(--accent); border-color: var(--accent); }
 .kb-detail-tags { margin-top: 10px; }
 
 .kb-content {
-  margin: 14px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 2px;
+  margin: 14px 0 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--surface-2); color: var(--fg-2);
   font-size: 13px; line-height: 1.75; word-break: break-word;
 }
@@ -658,11 +658,11 @@ onMounted(loadList);
 .kb-li { margin: 1px 0 1px 8px; }
 .kb-li-num { color: var(--fg-2); }
 .kb-code {
-  margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 2px;
+  margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
   background: var(--surface); color: var(--fg-2); overflow-x: auto;
   font-family: var(--mono); font-size: 12px; line-height: 1.6; white-space: pre;
 }
-.kb-inline { padding: 1px 4px; border-radius: 2px; background: var(--surface); font-family: var(--mono); font-size: 12px; }
+.kb-inline { padding: 1px 4px; border-radius: 10px; background: var(--surface); font-family: var(--mono); font-size: 12px; }
 .kb-wl { color: var(--accent); text-decoration: none; cursor: pointer; border-bottom: 1px dotted var(--accent); }
 .kb-wl:hover { background: var(--accent-soft); }
 .kb-htag { color: var(--warn); cursor: pointer; font-family: var(--mono); font-size: 12px; }
@@ -672,7 +672,7 @@ onMounted(loadList);
 .kb-rel-title { font-size: 11px; color: var(--fg-3); letter-spacing: .06em; margin-bottom: 6px; }
 .kb-rel-item {
   display: block; width: 100%; text-align: left; padding: 5px 8px; margin-bottom: 4px;
-  border: 1px solid var(--line); border-radius: 2px; background: transparent;
+  border: 1px solid var(--line); border-radius: 10px; background: transparent;
   color: var(--fg-2); font-size: 11px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .kb-rel-item:hover { border-color: var(--accent); color: var(--fg); }

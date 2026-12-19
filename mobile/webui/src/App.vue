@@ -93,7 +93,9 @@ const ICONS = {
   --ok: #3fbf87; --warn: #e5a23c; --err: #e5484d;
   --font: "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
   --side: #171717;
-  --top-a: #1b2432; --top-b: #161b23;
+  /* 0.14.1：顶部渐变绑定强调色 */
+  --top-a: color-mix(in srgb, var(--accent) 28%, #161b23);
+  --top-b: color-mix(in srgb, var(--accent) 12%, #141414);
   --bot-a: rgba(43,32,23,0); --bot-b: #221a13; --bot-c: #2b2017;
   /* 兼容旧变量 */
   --line-2: var(--line-strong);
@@ -121,7 +123,9 @@ const ICONS = {
   --accent-soft: rgba(10,132,255,.10); --accent-ink: #ffffff;
   --ok: #22a06b; --warn: #d97706; --err: #e5484d;
   --side: #f4f2ec;
-  --top-a: #CEE1F2; --top-b: #DCEAF6;
+  /* 0.14.1：顶部渐变起点绑定强调色，切换预设时不再与固定冷蓝打架 */
+  --top-a: color-mix(in srgb, var(--accent) 24%, #ffffff);
+  --top-b: color-mix(in srgb, var(--accent) 10%, #f9f8f4);
   --bot-a: rgba(243,227,212,0); --bot-b: #F3E3D4; --bot-c: #F3D4B5;
   --ctl-sm: 32px; --ctl-md: 36px; --ctl-lg: 44px;
   --lh-row: 36px; --lh-row-lg: 44px;

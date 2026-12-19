@@ -156,6 +156,8 @@ body {
   padding-bottom: env(safe-area-inset-bottom);
   display: flex;
   align-items: stretch;
+  gap: 8px;
+  padding: 0 8px;
   background: var(--surface);
   border-top: 1px solid var(--line);
   z-index: 100;
@@ -167,22 +169,24 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  padding: 0 4px;
+  gap: 3px;
+  padding: 8px 0 6px;
   background: none;
   border: none;
+  border-radius: 14px;
   color: var(--fg-3);
   font-size: 10.5px;
   font-weight: 400;
   cursor: pointer;
   position: relative;
+  transition: background 150ms cubic-bezier(.2,0,0,1), color 150ms cubic-bezier(.2,0,0,1);
 }
-.m-nav-item.on { color: var(--accent); font-weight: 600; }
+.m-nav-item.on { color: var(--accent); font-weight: 600; background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .m-nav-bar {
   position: absolute;
   top: 0; left: 50%;
-  width: 18px; height: 2px;
-  border-radius: 1px;
+  width: 20px; height: 3px;
+  border-radius: 2px;
   background: var(--accent);
   transform: translateX(-50%);
   opacity: 0;

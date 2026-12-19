@@ -4,7 +4,6 @@ import { createRouter, createWebHashHistory } from 'vue-router';
 
 export const NAV = [
   { title: '工作区', ids: ['chat', 'conversations', 'goals'] },
-  { title: '白泽专属', ids: ['devices', 'tasks', 'conflicts'] },
   { title: '能力', ids: ['skills', 'plugins', 'persona', 'providers', 'models', 'mcp', 'channels', 'external', 'accounts'] },
   { title: '自动化与资产', ids: ['cron', 'kb', 'memory', 'activity', 'files', 'browser', 'observe', 'backup', 'settings'] },
 ];

@@ -454,14 +454,14 @@ body {
 /* 导航 */
 .bz-nav { flex: 1; overflow-y: auto; padding: 0 10px 8px; }
 .bz-nav-grp {
-  margin: 18px 6px 8px; font-size: 11px; color: var(--fg-3);
+  margin: 20px 8px 10px; font-size: 11px; color: var(--fg-3);
   letter-spacing: .08em; line-height: 1.4;
 }
 .bz-nav-item {
-  position: relative; display: flex; align-items: center; gap: 10px;
-  height: 38px; padding: 0 10px; border-radius: 9px;
+  position: relative; display: flex; align-items: center; gap: 11px;
+  height: 42px; margin-bottom: 2px; padding: 0 12px; border-radius: 12px;
   color: var(--fg-2); font-size: 13px; text-decoration: none; cursor: pointer;
-  transition: background 120ms cubic-bezier(.2,0,0,1), color 120ms cubic-bezier(.2,0,0,1);
+  transition: background 150ms cubic-bezier(.2,0,0,1), color 150ms cubic-bezier(.2,0,0,1);
 }
 .bz-nav-item:hover { background: var(--surface-2); color: var(--fg); }
 .bz-nav-item.on { background: var(--accent-soft); color: var(--fg); font-weight: 500; }

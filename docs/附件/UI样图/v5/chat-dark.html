@@ -1,0 +1,170 @@
+<!doctype html><html><head><meta charset="utf-8"><title>白泽 v5 样图</title><style>
+:root{
+  --bg:#141414;
+  --side:#171717;
+  --surface:#1f1f1f;
+  --surface-2:#232323;
+  --border:rgba(255,255,255,.08);
+  --border-strong:rgba(255,255,255,.14);
+  --fg:#ececec;
+  --fg-2:#a0a0a0;
+  --fg-3:#737373;
+  --accent:#0a84ff; --accent-2:#3a9bff;
+  --accent-soft:rgba(10,132,255,.16);
+  --ok:#22a06b; --warn:#d97706; --err:#e5484d;
+  --font:"Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:14px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ===== 侧栏（QwenPaw 式） ===== */
+.side{width:264px;flex:none;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:22px 14px 18px}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 6px 22px}
+.brand img{width:34px;height:34px;border-radius:10px}
+.brand b{font-size:15px;font-weight:600}
+.brand span{display:block;font-size:11px;color:var(--fg-3)}
+.agent-sel{margin:0 2px 18px;height:36px;border:1px solid var(--border);border-radius:10px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:13px;color:var(--fg-2)}
+.agent-sel .l{display:flex;align-items:center;gap:8px}
+.agent-sel .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.nav-grp{font-size:11px;color:var(--fg-3);padding:18px 8px 8px;letter-spacing:.02em}
+.nav-item{display:flex;align-items:center;gap:10px;height:38px;padding:0 8px;border-radius:9px;color:var(--fg-2);font-size:13.5px;cursor:pointer}
+.nav-item.on{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.nav-item svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}
+.sessions{flex:1;overflow-y:auto;margin-top:8px}
+.grp-h{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--fg-3);padding:16px 8px 8px}
+.grp-h svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.6}
+.s-item{display:flex;align-items:center;gap:8px;height:38px;padding:0 8px;border-radius:9px;font-size:13px;color:var(--fg-2);cursor:pointer;overflow:hidden}
+.s-item.on{background:var(--surface-2);color:var(--fg)}
+.s-item .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-item .tag{font-size:10px;color:var(--fg-3);border:1px solid var(--border);border-radius:6px;padding:0 5px;line-height:18px;flex:none}
+.side-foot{border-top:1px solid var(--border);padding-top:16px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--fg-3)}
+.side-foot .dot{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.side-foot .sp{flex:1}
+.side-foot svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+/* ===== 主区 ===== */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{height:52px;display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--border)}
+.topbar .ttl{font-size:14.5px;font-weight:600}
+.topbar .pill{font-size:11.5px;color:var(--fg-2);border:1px solid var(--border);border-radius:999px;padding:2px 10px;background:var(--surface)}
+.topbar .sp{flex:1}
+.chat{flex:1;overflow-y:auto;padding:22px 22px 8px}
+.msg{display:flex;gap:10px;margin-bottom:18px;max-width:820px}
+.msg .ava{width:26px;height:26px;border-radius:8px;background:var(--accent-soft);flex:none;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:12px;font-weight:600}
+.msg .body{flex:1;min-width:0}
+.msg .meta{font-size:11px;color:var(--fg-3);margin-bottom:5px;font-family:ui-monospace,monospace}
+.msg .txt{color:var(--fg);font-size:14px}
+.msg .txt code{background:var(--surface-2);border-radius:6px;padding:1px 5px;font-family:ui-monospace,monospace;font-size:12.5px}
+.me{flex-direction:row-reverse}
+.me .body{display:flex;flex-direction:column;align-items:flex-end}
+.me .txt{background:var(--accent-soft);border-radius:12px 12px 4px 12px;padding:9px 13px;max-width:78%}
+.composer{border-top:1px solid var(--border);padding:10px 16px 14px;position:relative}
+.tools{display:flex;gap:6px;margin-bottom:8px}
+.tool{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--fg-2);font-size:12px;cursor:pointer}
+.tool svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6}
+.inputbar{display:flex;gap:10px;align-items:flex-end;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface);padding:10px 12px}
+.inputbar textarea{flex:1;border:0;background:none;color:var(--fg);font:14px/1.5 var(--font);resize:none;outline:none;min-height:24px;max-height:120px}
+.inputbar .send{width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.inputbar .send svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2}
+.model-sel{position:absolute;left:16px;bottom:14px;transform:translateY(-100%);margin-bottom:-14px;height:30px;border:1px solid var(--border);border-radius:999px;background:var(--surface);display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;font-size:12px;color:var(--fg-2);cursor:pointer}
+.model-sel .chev{stroke:currentColor;fill:none;stroke-width:1.6;width:12px;height:12px}
+</style></head><body><div class="app">
+  
+  <aside class="side">
+    <div class="brand">
+      <img src="bz-mark.png" alt="">
+      <div><b>白泽</b><span>智能体主控台</span></div>
+      <span style="margin-left:auto;font-size:11px;color:var(--fg-3);border:1px solid var(--border);border-radius:999px;padding:2px 8px">浅</span>
+    </div>
+    <div class="agent-sel"><span class="l"><span class="dot"></span>白泽 · 自动</span><svg class="chev" viewBox="0 0 24 24" width="12" height="12"><path d="M6 9l6 6 6-6"/></svg></div>
+    
+    <div class="nav-grp">工作区</div>
+    
+      <div class="nav-item on"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>对话</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>会话</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg><span>持续目标</span></div>
+    <div class="nav-grp">白泽专属</div>
+    
+      <div class="nav-item "><svg viewBox="0 0 24 24"><rect x="4" y="4" width="12" height="8" rx="1.5"/><path d="M17 6h3v8a2 2 0 0 1-2 2H6"/></svg><span>设备</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>任务与审批</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2.5 6a3 3 0 0 0 5 0z"/><path d="M19 7l-2.5 6a3 3 0 0 0 5 0z"/></svg><span>冲突协商</span></div>
+    <div class="nav-grp">能力</div>
+    
+      <div class="nav-item "><svg viewBox="0 0 24 24"><path d="M12 2l2.4 5.6L20 10l-4 3.2.8 5.8L12 17l-4.8 1.8.8-5.8L4 10l5.6-2.4z"/></svg><span>技能</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><path d="M10 4h4v3a2 2 0 0 0 4 0V4h3v4h-3a2 2 0 0 0 0 4h3v6h-4v-3a2 2 0 0 0-4 0v3H10z"/></svg><span>插件市场</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="10" rx="2.5"/><path d="M9 8V5h6v3M12 13v2"/></svg><span>人设</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg><span>模型通道</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg><span>模型雷达</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M7 8h10v4a5 5 0 0 1-10 0zM12 17v5"/></svg><span>MCP 服务</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><span>频道</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8 6h6a4 4 0 0 1 0 8H10"/></svg><span>外部 Agent</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4a3.5 3.5 0 0 1 0 7"/></svg><span>账号与共享</span></div>
+    <div class="nav-grp">自动化与资产</div>
+    
+      <div class="nav-item "><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>定时任务</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>独立知识库</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.7 6.1.8-4.5 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.3 9.5l6.1-.8z"/></svg><span>记忆星图</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><span>活动追踪</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg><span>电脑文件</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg><span>浏览器</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg><span>可观测性</span></div>
+      <div class="nav-item "><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.4 8-8 9-4.6-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg><span>备份与恢复</span></div>
+    
+    <div class="sessions">
+      <div class="grp-h"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>今天</div>
+      <div class="s-item on"><span class="t">整理一下今天的待办</span><span class="tag">主</span></div>
+      <div class="s-item "><span class="t">这台设备在线的有哪些</span><span class="tag">主</span></div>
+      <div class="grp-h"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>近 7 天</div>
+      <div class="s-item"><span class="t">把刚才的结论存进知识库</span><span class="tag">主</span></div>
+      <div class="s-item"><span class="t">查一下明天的天气</span><span class="tag">主</span></div>
+      <div class="grp-h"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>更早</div>
+      <div class="s-item"><span class="t">白泽五大改造可行性方案讨论</span><span class="tag">主</span></div>
+    </div>
+    <div class="side-foot">
+      <span class="dot"></span><span>后端已连接 · 0.11.0</span><span class="sp"></span>
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <span class="ttl">整理一下今天的待办</span>
+      <span class="pill">白泽 · 自动</span>
+      <span class="sp"></span>
+      <span class="pill">会话 #a17f</span>
+    </div>
+    <div class="chat">
+      <div class="msg">
+        <div class="ava">白</div>
+        <div class="body">
+          <div class="meta">白泽 · 09:41 · 2 步 · 4 工具调用</div>
+          <div class="txt">好，今天的待办我按 <code>优先级</code> 整理如下：</div>
+        </div>
+      </div>
+      <div class="msg me">
+        <div class="body">
+          <div class="txt">把第 2 条排前面，第 3 条挪到明天。</div>
+        </div>
+      </div>
+      <div class="msg">
+        <div class="ava">白</div>
+        <div class="body">
+          <div class="meta">白泽 · 09:43 · 自动路由 deepseek-chat</div>
+          <div class="txt">已调整。要我把这份清单存进知识库吗？</div>
+        </div>
+      </div>
+    </div>
+    <div class="composer">
+      <div class="model-sel"><span>自动（默认通道）</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="tools">
+        <span class="tool"><svg viewBox="0 0 24 24"><path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5L10.5 17"/></svg>附件</span>
+        <span class="tool"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5V21"/></svg>知识库</span>
+        <span class="tool"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>浏览器</span>
+      </div>
+      <div class="inputbar">
+        <textarea rows="1">继续调整待办顺序…</textarea>
+        <button class="send"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div></body></html>

@@ -18,12 +18,45 @@ function openApp(id) { router.push('/' + id); }
 
 // 侧栏「最近对话」（借鉴 QwenPaw Sidebar 内嵌会话列表，0.11.0）
 const recent = ref([]);
+const agentLabel = ref('白泽 · 自动'); // 引擎通道（QwenPaw AgentSelector 式）
+const recentGroups = computed(() => {
+  const day = 86400000;
+  const now = Date.now();
+  const b = { '今天': [], '近 7 天': [], '更早': [] };
+  for (const c of recent.value) {
+    const t = c.createdAt ? new Date(c.createdAt).getTime() : 0;
+    const age = now - (t || 0);
+    if (t && age < day) b['今天'].push(c);
+    else if (t && age < 7 * day) b['近 7 天'].push(c);
+    else b['更早'].push(c);
+  }
+  return ['今天', '近 7 天', '更早'].filter(l => b[l].length);
+});
+const recentFlat = computed(() => {
+  const day = 86400000;
+  const now = Date.now();
+  const b = { '今天': [], '近 7 天': [], '更早': [] };
+  for (const c of recent.value) {
+    const t = c.createdAt ? new Date(c.createdAt).getTime() : 0;
+    const age = now - (t || 0);
+    if (t && age < day) b['今天'].push(c);
+    else if (t && age < 7 * day) b['近 7 天'].push(c);
+    else b['更早'].push(c);
+  }
+  return ['今天', '近 7 天', '更早'].flatMap(l => b[l]);
+});
 async function loadRecent() {
   try {
     const r = await API.get('/api/agent/conversations');
     if (r.ok && r.data && Array.isArray(r.data.conversations)) {
       recent.value = r.data.conversations.slice(0, 8);
     }
+    try {
+      const pr = await API.get('/api/agent/providers');
+      if (pr.ok && pr.data && pr.data.activeProvider && pr.data.activeProvider.name) {
+        agentLabel.value = pr.data.activeProvider.name;
+      }
+    } catch (e2) { /* 通道信息拿不到就留默认 */ }
   } catch (e) { /* 后端没起就留空 */ }
 }
 
@@ -55,16 +88,16 @@ onBeforeUnmount(() => {
 /* v4「清亮 · 天青」设计令牌（与样图一致；白底天蓝强调，深浅双主题）。
    变量名沿用旧名，views 里的 var(--xxx) 无需改即可跟随新主题。 */
 const DARK = {
-  bg: '#0b0e14', bgElev: '#0e121a', surface: '#141821', surface2: '#1c2230', surface3: '#232b3b',
-  line: 'rgba(220,228,240,.10)', lineStrong: 'rgba(220,228,240,.17)',
-  fg: '#e8ecf3', fg2: '#9aa6b8', fg3: '#6c788d',
-  accent: '#4da3ff', accent2: '#6cb6ff', accentSoft: 'rgba(77,163,255,.14)', accentInk: '#08131f',
+  bg: '#141414', bgElev: '#171717', surface: '#1f1f1f', surface2: '#232323', surface3: '#282828',
+  line: 'rgba(255,255,255,.08)', lineStrong: 'rgba(255,255,255,.14)',
+  fg: '#ececec', fg2: '#a0a0a0', fg3: '#737373',
+  accent: '#4da3ff', accent2: '#6cb6ff', accentSoft: 'rgba(77,163,255,.16)', accentInk: '#08131f',
   ok: '#3fbf87', warn: '#e5a23c', err: '#e5484d',
 };
 const LIGHT = {
-  bg: '#f4f7fb', bgElev: '#eef2f7', surface: '#ffffff', surface2: '#eef2f7', surface3: '#e4ebf4',
-  line: 'rgba(18,28,45,.09)', lineStrong: 'rgba(18,28,45,.15)',
-  fg: '#16202e', fg2: '#4b5a6e', fg3: '#8793a5',
+  bg: '#f9f8f4', bgElev: '#f4f2ec', surface: '#ffffff', surface2: '#f0eee8', surface3: '#e8e6df',
+  line: '#eae8e7', lineStrong: 'rgba(20,20,19,.14)',
+  fg: 'rgba(20,20,19,.88)', fg2: 'rgba(20,20,19,.65)', fg3: 'rgba(20,20,19,.45)',
   accent: '#0a84ff', accent2: '#3a9bff', accentSoft: 'rgba(10,132,255,.10)', accentInk: '#ffffff',
   ok: '#22a06b', warn: '#d97706', err: '#e5484d',
 };
@@ -295,19 +328,19 @@ const engineBadgeTitle = computed(() => {
 /* 设计系统「墨玉 · 东方蓝图」：深色默认，浅色按 data-theme 覆盖 */
 /* v4「清亮 · 天青」设计令牌：白底天蓝强调、深浅双主题、圆角分级、细线无重阴影 */
 :root, [data-theme="dark"] {
-  --bg: #0b0e14; --bg-elev: #0e121a; --surface: #141821; --surface-2: #1c2230; --surface-3: #232b3b;
-  --line: rgba(220,228,240,.10); --line-strong: rgba(220,228,240,.17);
-  --fg: #e8ecf3; --fg-2: #9aa6b8; --fg-3: #6c788d;
-  --accent: #4da3ff; --accent-2: #6cb6ff; --accent-soft: rgba(77,163,255,.14); --accent-ink: #08131f;
+  --bg: #141414; --bg-elev: #171717; --surface: #1f1f1f; --surface-2: #232323; --surface-3: #282828;
+  --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.14);
+  --fg: #ececec; --fg-2: #a0a0a0; --fg-3: #737373;
+  --accent: #4da3ff; --accent-2: #6cb6ff; --accent-soft: rgba(77,163,255,.16); --accent-ink: #08131f;
   --ok: #3fbf87; --warn: #e5a23c; --err: #e5484d;
-  --ub: #222b3a; --ub-fg: #e8ecf3;
+  --ub: #2a2a2a; --ub-fg: #ececec;
   --ok-bg: rgba(63,191,135,.12); --ok-bd: rgba(63,191,135,.38);
   --warn-bg: rgba(229,162,60,.12); --warn-bd: rgba(229,162,60,.38);
   --err-bg: rgba(229,72,77,.12); --err-bd: rgba(229,72,77,.38);
   --sb-thumb: rgba(220,228,240,.16); --sb-track: transparent;
   --mono: "SF Mono", "JetBrains Mono", Consolas, monospace;
   --font: "Inter", "PingFang SC", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
-  --side: #0e121a; --side-line: rgba(220,228,240,.08);
+  --side: #171717; --side-line: rgba(255,255,255,.06);
   --r-xs: 6px; --r-sm: 10px; --r-card: 14px; --r-panel: 18px;
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --nav-h: 40px;
   --fg2: var(--fg-2); --fg3: var(--fg-3); --panel: var(--surface); --card: var(--surface);
@@ -316,13 +349,13 @@ const engineBadgeTitle = computed(() => {
   --bz-muted: var(--fg-3); --bz-text-2: var(--fg-2); --bz-text: var(--fg);
 }
 [data-theme="light"] {
-  --side: #eef2f7; --side-line: rgba(18,28,45,.06);
-  --bg: #f4f7fb; --bg-elev: #eef2f7; --surface: #ffffff; --surface-2: #eef2f7; --surface-3: #e4ebf4;
-  --line: rgba(18,28,45,.09); --line-strong: rgba(18,28,45,.15);
-  --fg: #16202e; --fg-2: #4b5a6e; --fg-3: #8793a5;
+  --side: #f4f2ec; --side-line: rgba(20,20,19,.05);
+  --bg: #f9f8f4; --bg-elev: #f4f2ec; --surface: #ffffff; --surface-2: #f0eee8; --surface-3: #e8e6df;
+  --line: #eae8e7; --line-strong: rgba(20,20,19,.14);
+  --fg: rgba(20,20,19,.88); --fg-2: rgba(20,20,19,.65); --fg-3: rgba(20,20,19,.45);
   --accent: #0a84ff; --accent-2: #3a9bff; --accent-soft: rgba(10,132,255,.10); --accent-ink: #ffffff;
   --ok: #22a06b; --warn: #d97706; --err: #e5484d;
-  --ub: #e9edf3; --ub-fg: #16202e;
+  --ub: #e8e6df; --ub-fg: rgba(20,20,19,.88);
   /* QwenPaw 式补充 token（0.11.0）：控件高 / 行高 / 动效 / 阴影 / 状态色 / 滚动条 */
   --ctl-sm: 32px; --ctl-md: 36px; --ctl-lg: 44px;
   --lh-row: 36px; --lh-row-lg: 44px;
@@ -361,7 +394,7 @@ body {
   background: var(--side, var(--bg-elev)); border-right: 1px solid var(--line);
 }
 /* 品牌位：V1 图标 + 站名 + 主题切换 */
-.bz-brand { display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 14px; flex: none; }
+.bz-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 22px; flex: none; }
 .bz-brand-mark { width: 30px; height: 30px; border-radius: 8px; flex: none; }
 .bz-brand-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25; }
 .bz-brand-txt b { font-size: 15px; font-weight: 600; color: var(--fg); letter-spacing: .02em; }
@@ -374,14 +407,17 @@ body {
 .bz-theme-btn:hover { background: var(--surface-2); color: var(--fg); }
 .bz-theme-btn svg { width: 16px; height: 16px; }
 /* 显式新建对话：首页第一视觉入口 */
-.bz-new {
-  display: flex; align-items: center; justify-content: center; gap: 8px; flex: none;
-  height: 38px; margin: 12px 12px 4px; border: 1px solid transparent; border-radius: 10px;
-  background: var(--accent); color: var(--accent-ink); font-family: var(--font); font-size: 13px; font-weight: 500;
-  cursor: pointer; transition: background 120ms;
+/* 通道选择器（QwenPaw AgentSelector 式，0.12.0） */
+.bz-agent-sel {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: none;
+  height: 36px; margin: 0 2px 18px; padding: 0 10px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  font-size: 13px; color: var(--fg-2); cursor: default;
 }
-.bz-new:hover { background: var(--accent-2); }
-.bz-new svg { width: 16px; height: 16px; }
+.bz-agent-sel .l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bz-agent-sel .l span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bz-agent-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); flex: none; }
+.bz-agent-sel svg { width: 12px; height: 12px; stroke: var(--fg-3); fill: none; stroke-width: 1.6; flex: none; }
 /* 引擎徽标（双引擎：本地引擎/远程后端/自动） */
 .bz-engine-badge {
   display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px;
@@ -391,27 +427,34 @@ body {
 .bz-engine-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-3); flex: none; }
 .bz-engine-dot.on { background: var(--ok); }
 
-/* 最近对话（侧栏内嵌，借鉴 QwenPaw） */
-.bz-recent { flex: none; padding: 0 10px 8px; }
+/* 最近对话（侧栏内嵌，借鉴 QwenPaw SidebarSessionList：日期分组） */
+.bz-recent { flex: none; overflow-y: auto; padding: 0 10px 8px; }
+.bz-grp-h {
+  display: flex; align-items: center; gap: 6px; padding: 16px 8px 8px;
+  font-size: 11px; color: var(--fg-3);
+}
+.bz-grp-h svg { width: 12px; height: 12px; stroke: var(--fg-3); fill: none; stroke-width: 1.6; flex: none; }
 .bz-recent-item {
-  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px;
-  border-radius: 8px; cursor: pointer; transition: background 120ms var(--ease);
+  display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 10px;
+  border-radius: 9px; cursor: pointer; transition: background 120ms var(--ease);
 }
 .bz-recent-item:hover { background: var(--surface-2); }
-.bz-recent-t { flex: 1; min-width: 0; font-size: 12.5px; color: var(--fg-2);
+.bz-recent-t { flex: 1; min-width: 0; font-size: 13px; color: var(--fg-2);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bz-recent-item:hover .bz-recent-t { color: var(--fg); }
-.bz-recent-d { flex: none; font-size: 10px; color: var(--fg-3); }
+.bz-recent-item.on .bz-recent-t { color: var(--fg); }
+.bz-recent-d { flex: none; font-size: 10px; color: var(--fg-3);
+  border: 1px solid var(--line); border-radius: 6px; padding: 0 5px; line-height: 18px; }
 
 /* 导航 */
-.bz-nav { flex: 1; overflow-y: auto; padding: 0 10px 12px; }
+.bz-nav { flex: 1; overflow-y: auto; padding: 0 10px 8px; }
 .bz-nav-grp {
-  margin: 12px 6px 4px; font-size: 11px; color: var(--fg-3);
+  margin: 18px 6px 8px; font-size: 11px; color: var(--fg-3);
   letter-spacing: .08em; line-height: 1.4;
 }
 .bz-nav-item {
   position: relative; display: flex; align-items: center; gap: 10px;
-  height: 40px; padding: 0 10px; border-radius: 8px;
+  height: 38px; padding: 0 10px; border-radius: 9px;
   color: var(--fg-2); font-size: 13px; text-decoration: none; cursor: pointer;
   transition: background 120ms cubic-bezier(.2,0,0,1), color 120ms cubic-bezier(.2,0,0,1);
 }
@@ -432,7 +475,7 @@ body {
 }
 
 /* 侧栏底部 */
-.bz-sidefoot { border-top: 1px solid var(--line); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+.bz-sidefoot { border-top: 1px solid var(--line); padding-top: 16px; padding: 16px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
 .bz-status { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--fg-2); line-height: 1.4; }
 .bz-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fg-3); flex: none; }
 .bz-dot.on { background: var(--ok); }
@@ -501,4 +544,22 @@ body {
 
 /* 迷你小窗（原生侧把主窗口切成置顶小窗时，藏掉侧栏与顶栏） */
 .bz-layout.mini .bz-sidebar, .bz-layout.mini .bz-topbar { display: none; }
+
+/* 全局控件高度（QwenPaw 规范：sm 32 / md 36 / lg 44） */
+.n-input.n-input--small-size .n-input-wrapper { min-height: var(--ctl-sm); }
+.n-input.n-input--medium-size .n-input-wrapper { min-height: var(--ctl-md); }
+.n-input.n-input--large-size .n-input-wrapper { min-height: var(--ctl-lg); }
+.n-button.n-button--small-size { min-height: var(--ctl-sm); }
+.n-button.n-button--medium-size { min-height: var(--ctl-md); }
+.n-button.n-button--large-size { min-height: var(--ctl-lg); }
+.n-select .n-base-selection { min-height: var(--ctl-md); }
+.n-select.n-select--small-size .n-base-selection { min-height: var(--ctl-sm); }
+.n-switch { min-height: 22px; }
+.n-switch.n-switch--large-size { min-height: 30px; }
+.n-card { border-radius: var(--r-card, 16px); }
+.n-modal .n-card { border-radius: var(--r-card, 18px); }
+.n-data-table .n-data-table-th { padding: 10px 12px; }
+.n-data-table .n-data-table-td { padding: 10px 12px; }
+.n-tabs .n-tabs-tab { padding: 10px 4px; }
+.n-tabs .n-tabs-rail { height: 48px; }
 </style>

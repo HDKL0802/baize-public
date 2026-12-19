@@ -102,14 +102,14 @@ const ICONS = {
   --sb-thumb: rgba(220,228,240,.16); --sb-track: transparent;
 }
 [data-theme="light"] {
-  --bg: #f4f7fb; --bg-elev: #eef2f7; --surface: #ffffff;
-  --surface-2: #eef2f7; --surface-3: #e4ebf4;
-  --line: rgba(18,28,45,.09); --line-strong: rgba(18,28,45,.15);
-  --fg: #16202e; --fg-2: #4b5a6e; --fg-3: #8793a5;
+  --bg: #f9f8f4; --bg-elev: #f4f2ec; --surface: #ffffff;
+  --surface-2: #f0eee8; --surface-3: #e8e6df;
+  --line: #eae8e7; --line-strong: rgba(20,20,19,.14);
+  --fg: rgba(20,20,19,.88); --fg-2: rgba(20,20,19,.65); --fg-3: rgba(20,20,19,.45);
   --accent: #0a84ff; --accent-2: #3a9bff;
   --accent-soft: rgba(10,132,255,.10); --accent-ink: #ffffff;
   --ok: #22a06b; --warn: #d97706; --err: #e5484d;
-  --side: #eef2f7;
+  --side: #f4f2ec;
   --ctl-sm: 32px; --ctl-md: 36px; --ctl-lg: 44px;
   --lh-row: 36px; --lh-row-lg: 44px;
   --ease: cubic-bezier(.4,0,.2,1); --dur-fast: 120ms; --dur: 180ms; --dur-slow: 240ms;

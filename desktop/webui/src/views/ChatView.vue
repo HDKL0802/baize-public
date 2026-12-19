@@ -60,7 +60,8 @@ async function send() {
     const r = await API.post('/api/agent/conversations/' + id + '/run',
       { text, strictness: 'mid', wait: true, provider: modelSel.value || undefined });
     if (r.ok) {
-      history.value.push({ role: 'assistant', text: (r.data && r.data.reply) || r.data.raw || '（空回复）', at: nowText() });
+      history.value.push({ role: 'assistant', text: (r.data && r.data.reply) || r.data.raw || '（空回复）',
+        at: nowText(), channel: modelSel.value ? modelSel.value : undefined });
       if (r.data && r.data.sessionId) sessionId.value = r.data.sessionId;
     } else {
       history.value.push({ role: 'assistant', text: '请求失败：' + (r.error || '未知错误'), error: true, at: nowText() });
@@ -108,6 +109,7 @@ onMounted(() => { scrollBottom(); loadProviders(); });
         <img v-if="m.role === 'assistant'" class="chat-ava" src="/bz-mark.png" alt="白泽" />
         <div class="chat-meta">
           <span>{{ m.role === 'user' ? '你' : '白泽' }}</span>
+          <span v-if="m.channel" class="chat-channel">{{ m.channel }}</span>
           <span class="chat-time">{{ m.at }}</span>
         </div>
         <div class="chat-text">{{ m.text }}</div>
@@ -120,7 +122,7 @@ onMounted(() => { scrollBottom(); loadProviders(); });
       </div>
     </div>
 
-    <!-- 输入条：占位符 + 工具入口 + 发送（v4 无分隔线，融入主区） -->
+    <!-- Composer（v5 样图）：模型卡片左下浮起 + 输入卡（工具行+输入+发送） -->
     <div class="chat-compose">
       <NSelect
         v-model:value="modelSel"
@@ -129,21 +131,24 @@ onMounted(() => { scrollBottom(); loadProviders(); });
         class="chat-model"
         placeholder="模型"
         :consistent-menu-width="false"
+        title="选择本次对话的模型通道；自动=按 Router 路由"
       />
-      <div class="chat-tools">
-        <button class="chat-tool" title="附加文件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8.5V3.5a1.5 1.5 0 0 0-3 0v5L8.5 11.5a1.5 1.5 0 1 0 2 2L14 9.5h2a1.5 1.5 0 0 0 0-3Z"/></svg></button>
-        <button class="chat-tool" title="从知识库引用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h9l5 5v10h-14z"/><path d="M14 4.5v5h5"/></svg></button>
-        <button class="chat-tool" title="调用浏览器"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.8 5.6 3.8 8.5s-1.3 5.9-3.8 8.5c-2.5-2.6-3.8-5.6-3.8-8.5s1.3-5.9 3.8-8.5Z"/></svg></button>
+      <div class="chat-card">
+        <div class="chat-tools">
+          <button class="chat-tool" title="附加文件"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8.5V3.5a1.5 1.5 0 0 0-3 0v5L8.5 11.5a1.5 1.5 0 1 0 2 2L14 9.5h2a1.5 1.5 0 0 0 0-3Z"/></svg></button>
+          <button class="chat-tool" title="从知识库引用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h9l5 5v10h-14z"/><path d="M14 4.5v5h5"/></svg></button>
+          <button class="chat-tool" title="调用浏览器"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.8 5.6 3.8 8.5s-1.3 5.9-3.8 8.5c-2.5-2.6-3.8-5.6-3.8-8.5s1.3-5.9 3.8-8.5Z"/></svg></button>
+          <span v-if="history.length" class="chat-clear" @click="clear" title="清空对话">清空</span>
+        </div>
+        <NInput
+          v-model:value="input"
+          type="textarea"
+          :autosize="{ minRows: 1, maxRows: 4 }"
+          placeholder="向白泽提问…（回车发送，Shift+回车换行）"
+          @keyup.enter.exact.prevent="send"
+        />
+        <NButton type="primary" :loading="busy" @click="send" :disabled="!input.trim()">发送</NButton>
       </div>
-      <NInput
-        v-model:value="input"
-        type="textarea"
-        :autosize="{ minRows: 1, maxRows: 4 }"
-        placeholder="向白泽提问…（回车发送，Shift+回车换行）"
-        @keyup.enter.exact.prevent="send"
-      />
-      <NButton type="primary" :loading="busy" @click="send" :disabled="!input.trim()">发送</NButton>
-      <NButton v-if="history.length" quaternary size="small" @click="clear" title="清空对话">清空</NButton>
     </div>
   </div>
 </template>
@@ -207,6 +212,16 @@ onMounted(() => { scrollBottom(); loadProviders(); });
 }
 .chat-tool:hover { background: var(--surface-2); color: var(--fg); }
 .chat-tool svg { width: 16px; height: 16px; }
-.chat-compose .n-input { flex: 1; }
-.chat-compose .n-input .n-input-wrapper { min-height: 40px; align-items: center; border-radius: 14px; }
+/* 浮起输入卡（v5） */
+.chat-card {
+  flex: 1; display: flex; align-items: flex-end; gap: 10px;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 16px; padding: 8px 8px 8px 14px;
+  box-shadow: var(--shadow-sm);
+}
+.chat-card .n-input { flex: 1; }
+.chat-card .n-input .n-input-wrapper { min-height: 40px; align-items: center; border-radius: 12px; }
+.chat-clear { margin-left: auto; font-size: 12px; color: var(--fg-3); cursor: pointer; padding: 0 6px; align-self: center; }
+.chat-clear:hover { color: var(--err); }
+.chat-channel { color: var(--accent); }
 </style>

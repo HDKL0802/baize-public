@@ -1,3 +1,9 @@
+## 0.15.0（次版本 · 3D 生成能力：文/图 → 3D）
+
+- 白泽「自己造 3D」：新增 gen3d 工具（文生 3D / 图生 3D，产物 GLB/OBJ/FBX/STL 落工作目录），走 Hyper3D Rodin Gen-2 异步任务（提交 → 轮询 → 下载），Gen-2 档约 0.5 积分一次
+- 配置走设置页「3D 生成通道」小节（启用 / API Key / 档位 / 产物格式 / Base URL），没配时工具明确报错不静默失败；密钥只写不回显
+- 新增 media3d 包（client/submit/status/download/generate 全链路）与 httpapi 端点：GET /api/agent/media3d、POST /api/agent/media3d/config
+
 ## 0.14.2（补丁 · 手机卡顿修复 + Android 启动图标换白泽徽标）
 
 - 手机端：消息 watch 去掉 deep:true、saveChat 改 500ms 防抖、消息列表 key 改稳定 uid（修连续发送卡顿/整列重渲染）

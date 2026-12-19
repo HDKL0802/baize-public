@@ -36,6 +36,7 @@ import (
 	"baize/internal/skills"
 	"baize/internal/tools"
 	"baize/internal/voice"
+	"baize/internal/media3d"
 )
 
 // Version 服务版本。默认值只在没被覆盖时用（单测等）；
@@ -1154,6 +1155,8 @@ func (s *Service) runInner(ctx context.Context, runID, goal, recipe string, auto
 	reg.Register(tools.NewWebFetch())
 	// 语音合成：把文字念成语音 WAV 存工作目录（配置缺时工具明确报错，不静默）
 	reg.Register(NewVoiceTool(voice.FromConfig(cfg.Voice), s.ws))
+	// 3D 生成：文/图 → 3D（GLB/OBJ），产物落工作目录（配置缺时工具明确报错，不静默）
+	reg.Register(NewGen3DTool(media3d.FromConfig(cfg.Media3D), s.ws))
 	// 联网搜索：只认显式配置的通道（searxng / duckduckgo）；没配就明确报错，不伪造结果
 	tools.RegisterWebSearch(reg, tools.WebSearchConfig{
 		Provider: cfg.Search.Provider, BaseURL: cfg.Search.BaseURL, APIKey: cfg.Search.APIKey,

@@ -82,6 +82,54 @@ async function saveVoice() {
   }
 }
 
+/* ---- 3D 生成通道（item 12：文/图 → 3D，Hyper3D Rodin Gen-2） ---- */
+const M3D_TIERS = [
+  { v: 'Gen-2', label: 'Gen-2 标准档（约 0.5 积分/次）' },
+  { v: 'Gen-2.5-Low', label: 'Gen-2.5-Low 轻量档' },
+  { v: 'Gen-2.5-Medium', label: 'Gen-2.5-Medium 精细档' },
+];
+const M3D_FORMATS = [
+  { v: 'glb', label: 'GLB（Web/AR 通用）' },
+  { v: 'obj', label: 'OBJ（通用）' },
+  { v: 'fbx', label: 'FBX（游戏引擎）' },
+  { v: 'stl', label: 'STL（3D 打印）' },
+];
+const m3d = ref({
+  enabled: false, baseUrl: 'https://api.hyper3d.com', apiKey: '', tier: 'Gen-2',
+  quality: 'medium', material: 'PBR', format: 'glb', hasApiKey: false, ready: false, loading: false,
+});
+const m3dBusy = ref(false);
+
+async function loadM3D() {
+  m3d.value.loading = true;
+  try {
+    const r = await API.get('/api/agent/media3d');
+    if (r && r.ok !== false) {
+      m3d.value = {
+        enabled: !!r.enabled, baseUrl: r.baseUrl || 'https://api.hyper3d.com', apiKey: '',
+        tier: r.tier || 'Gen-2', quality: r.quality || 'medium', material: r.material || 'PBR',
+        format: r.format || 'glb', hasApiKey: !!r.hasApiKey, ready: !!r.ready, loading: false,
+      };
+    } else { m3d.value.loading = false; }
+  } catch (e) { m3d.value.loading = false; }
+}
+
+async function saveM3D() {
+  m3dBusy.value = true;
+  const r = await API.post('/api/agent/media3d/config', {
+    enabled: m3d.value.enabled, baseUrl: m3d.value.baseUrl, apiKey: m3d.value.apiKey,
+    tier: m3d.value.tier, quality: m3d.value.quality, material: m3d.value.material, format: m3d.value.format,
+  });
+  m3dBusy.value = false;
+  if (r && r.ok !== false) {
+    m3d.value.apiKey = '';
+    toast('3D 生成通道已保存', 'ok');
+    await loadM3D();
+  } else {
+    toast('保存失败：' + ((r && r.error) || '未知'), 'err');
+  }
+}
+
 onMounted(async () => {
   const c = await API.localConfig();
   server.value = c.server || '';
@@ -89,6 +137,7 @@ onMounted(async () => {
   device.value = await localDeviceInfo();
   themePref.value = localStorage.getItem('bz_theme') || 'system';
   loadVoice();
+  loadM3D();
 });
 
 // 主题交由 main.js 的 __bzTheme 统一处理，data-theme 变化会同步到 Naive 主题
@@ -336,6 +385,60 @@ onMounted(() => { checkDesktopUpdate(true); checkBackendUpdate(true); pollEngine
         <NButton type="primary" :loading="voiceBusy" @click="saveVoice">保存语音通道</NButton>
         <span v-if="voice.ready" class="set-status on"><i class="bz-dot on"></i>通道就绪</span>
         <span v-else class="set-status off"><i class="bz-dot"></i>未就绪{{ voice.hasApiKey ? '（缺模型）' : '（缺 Key）' }}</span>
+      </div>
+    </section>
+
+    <section class="bz-card set-sec">
+      <div class="set-sec-head">
+        <h2 class="set-sec-title">3D 生成通道</h2>
+        <p class="set-sec-desc">白泽「自己造 3D」：文生 3D / 图生 3D，产物是工作目录里的 GLB/OBJ/FBX/STL，桌面可用 Blender 精修。走 Hyper3D Rodin Gen-2，密钥只写不回显。</p>
+      </div>
+      <div class="set-rows">
+        <div class="set-row">
+          <span class="set-row-label">启用 3D 生成</span>
+          <span class="set-row-value">
+            <NCheckbox :checked="m3d.enabled" @update:checked="v => m3d.enabled = v" />
+            <span v-if="m3d.hasApiKey" class="set-status on"><i class="bz-dot on"></i>已配 Key</span>
+            <span v-else class="set-status off"><i class="bz-dot"></i>未配 Key</span>
+          </span>
+        </div>
+        <div class="set-row">
+          <span class="set-row-label">档位</span>
+          <span class="set-row-value">
+            <NSelect size="small" style="width: 240px" :value="m3d.tier"
+              :options="M3D_TIERS.map(x => ({ value: x.v, label: x.label }))"
+              @update:value="v => m3d.tier = v" />
+          </span>
+        </div>
+        <div class="set-row">
+          <span class="set-row-label">产物格式</span>
+          <span class="set-row-value">
+            <NSelect size="small" style="width: 200px" :value="m3d.format"
+              :options="M3D_FORMATS.map(x => ({ value: x.v, label: x.label }))"
+              @update:value="v => m3d.format = v" />
+          </span>
+        </div>
+      </div>
+      <div class="set-grid2">
+        <div class="set-field">
+          <label class="set-label">API Key（留空 = 不改）</label>
+          <NInput v-model:value="m3d.apiKey" type="password" size="small" placeholder="Hyper3D Bearer token" show-eye-on-hover />
+        </div>
+        <div class="set-field">
+          <label class="set-label">Base URL</label>
+          <NInput v-model:value="m3d.baseUrl" size="small" placeholder="https://api.hyper3d.com" />
+        </div>
+        <div class="set-field">
+          <label class="set-label">质量 / 材质</label>
+          <NSelect size="small" style="width: 100%" :value="m3d.quality"
+            :options="[{ value: 'medium', label: '质量 medium' }, { value: 'high', label: '质量 high' }]"
+            @update:value="v => m3d.quality = v" />
+        </div>
+      </div>
+      <div class="set-actions">
+        <NButton type="primary" :loading="m3dBusy" @click="saveM3D">保存 3D 通道</NButton>
+        <span v-if="m3d.ready" class="set-status on"><i class="bz-dot on"></i>通道就绪</span>
+        <span v-else class="set-status off"><i class="bz-dot"></i>未就绪{{ m3d.hasApiKey ? '' : '（缺 Key）' }}</span>
       </div>
     </section>
 

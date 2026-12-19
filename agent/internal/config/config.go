@@ -177,6 +177,20 @@ type Search struct {
 	MaxResults int    `json:"maxResults,omitempty"`
 }
 
+// Media3D 3D 生成通道（Hyper3D Rodin Gen-2：文 → 3D / 图 → 3D，产物 GLB/OBJ/FBX/STL）。
+//
+// API 形态：multipart 提交（prompt 或 images）→ uuid + jobs.subscription_key →
+// 轮询 status → 全部 job Done 后按 task_uuid 下载。密钥从配置读，不进环境变量。
+type Media3D struct {
+	Enabled    bool   `json:"enabled"`
+	APIKey     string `json:"apiKey,omitempty"`  // Hyper3D 控制台申请的 Bearer token
+	BaseURL    string `json:"baseUrl,omitempty"` // 默认 https://api.hyper3d.com
+	Tier       string `json:"tier,omitempty"`    // Gen-2（0.5 积分最省）/ Gen-2.5-Low / Gen-2.5-Medium …
+	Quality    string `json:"quality,omitempty"`  // high / medium / low / extra-low
+	Material   string `json:"material,omitempty"` // PBR / Shaded / All
+	Format     string `json:"format,omitempty"`  // glb / obj / fbx / stl / usdz
+	TimeoutSec int    `json:"timeoutSec,omitempty"` // 轮询上限（秒），默认 1200
+}
 // ExternalAgent 一个「外部 Agent」：白泽可以把一段独立的活委托给它执行，只把结论拿回来。
 //
 // 类型（Type）：
@@ -249,6 +263,7 @@ type Config struct {
 	Channels       []ChannelConfig    `json:"channels"`                // 频道（IM / webhook 接入）
 	Browser        Browser            `json:"browser"`                 // 浏览器工具（打开网页 / 跑 JS / 截图）
 	Search         Search             `json:"search"`                  // 联网搜索通道（web_search 工具）
+	Media3D        Media3D           `json:"media3d"`                  // 3D 生成通道（gen3d 工具：文/图 → 3D）
 	PluginSources  []PluginSource     `json:"pluginSources,omitempty"` // 插件源（插件市场）
 	// TraeAdapterEnabled / TraeAdapterIndexURL：Trae 生态适配器的**可选挂载钩子**。
 	//

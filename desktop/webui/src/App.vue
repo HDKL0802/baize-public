@@ -30,7 +30,7 @@ const recentGroups = computed(() => {
     else if (t && age < 7 * day) b['近 7 天'].push(c);
     else b['更早'].push(c);
   }
-  return ['今天', '近 7 天', '更早'].filter(l => b[l].length);
+  return ['今天', '近 7 天', '更早'].filter(l => b[l].length).map(l => ({ label: l, items: b[l] }));
 });
 const recentFlat = computed(() => {
   const day = 86400000;
@@ -251,6 +251,10 @@ const engineBadgeTitle = computed(() => {
             <span v-html="themeIcon"></span>
           </button>
         </div>
+        <div class="bz-agent-sel" :title="'当前引擎通道：' + agentLabel">
+          <span class="l"><i class="bz-dot on"></i><span>{{ agentLabel }}</span></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
         <nav class="bz-nav">
           <template v-for="g in NAV" :key="g.title">
             <div class="bz-nav-grp">{{ g.title }}</div>
@@ -271,17 +275,18 @@ const engineBadgeTitle = computed(() => {
           </template>
         </nav>
 
-        <div class="bz-recent" v-if="recent.length">
-          <div class="bz-nav-grp">最近对话</div>
-          <div v-for="c in recent" :key="c.id" class="bz-recent-item" :title="c.title || '未命名对话'" @click="openApp('conversations')">
-            <span class="bz-recent-t">{{ c.title || '未命名对话' }}</span>
-            <span class="bz-recent-d">{{ c.direction === '主' ? '主' : c.direction }}</span>
-          </div>
+        <div class="bz-recent" v-if="recentFlat.length">
+          <template v-for="grp in recentGroups" :key="grp.label">
+            <div class="bz-grp-h">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              {{ grp.label }}
+            </div>
+            <div v-for="c in grp.items" :key="c.id" class="bz-recent-item" :title="c.title || '未命名对话'" @click="openApp('conversations')">
+              <span class="bz-recent-t">{{ c.title || '未命名对话' }}</span>
+              <span class="bz-recent-d">{{ c.direction === '主' ? '主' : c.direction }}</span>
+            </div>
+          </template>
         </div>
-        <button class="bz-new" @click="openApp('chat')" title="新建对话">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-          <span>新建对话</span>
-        </button>
 
         <div class="bz-sidefoot">
           <div class="bz-status">

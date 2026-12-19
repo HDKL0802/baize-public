@@ -71,3 +71,5 @@ desktop.ini
 
 # 遗留临时脚本
 .*.ps1
+# go build 产物（本地构建，不入库）
+agent/agent.exe

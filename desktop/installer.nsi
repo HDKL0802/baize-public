@@ -142,6 +142,10 @@ Function .onInit
     StrCpy $PrevVersion $1
     StrCpy $INSTDIR $0
     StrCpy $IsUpdate 1
+    ; 静默安装（/S，无人值守更新）不弹 MessageBox：NSIS 静默模式下 MessageBox 会永久阻塞（实测安装进程挂死、一个文件都写不出去）。交互模式才弹。
+    ${If} ${Silent}
+      Goto update_ok
+    ${EndIf}
     ; 明确告诉用户"这是更新"，并说清下一步可以改盘
     MessageBox MB_OKCANCEL|MB_ICONINFORMATION "检测到本机已安装白泽（版本 $PrevVersion）。$\r$\n$\r$\n将更新到：$\r$\n$INSTDIR$\r$\n$\r$\n下一步可以改到别的盘或目录。$\r$\n$\r$\n继续更新？" IDOK update_ok
     Abort

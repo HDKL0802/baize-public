@@ -89,6 +89,52 @@ func TestStoryboardInitSaveGet(t *testing.T) {
 	}
 }
 
+func TestStoryboardUpdate(t *testing.T) {
+	ws := newTestWorkspace(t)
+	tool := NewStoryboardTool(ws)
+
+	// 未 init 时 update 明确报错
+	if _, err := tool.Run(t.Context(), map[string]any{"action": "update", "id": "S01", "imageFile": "x.png"}); err == nil {
+		t.Fatalf("未建项目时 update 应报错")
+	}
+
+	runStoryboard(t, ws, map[string]any{"action": "init"})
+	runStoryboard(t, ws, map[string]any{"action": "save", "shots": []any{
+		map[string]any{"id": "S01", "title": "开场", "scene": "雨夜街头"},
+		map[string]any{"id": "S02", "title": "相遇", "scene": "主角抬头", "dialogue": "你好？"},
+	}})
+
+	// 正常回填 imageFile
+	m := runStoryboard(t, ws, map[string]any{"action": "update", "id": "S01", "imageFile": "manhua/shots/S01.png"})
+	shots := m["shots"].([]any)
+	if s := shots[0].(map[string]any); s["imageFile"] != "manhua/shots/S01.png" {
+		t.Fatalf("S01 的 imageFile 未回填：%v", s)
+	}
+	// 其他镜头不受影响
+	if s := shots[1].(map[string]any); s["imageFile"] != nil {
+		t.Fatalf("S02 不应被改动：%v", s)
+	}
+
+	// 回填 audioFile 不覆盖已有 imageFile
+	m = runStoryboard(t, ws, map[string]any{"action": "update", "id": "S01", "audioFile": "manhua/audio/S01.wav"})
+	shots = m["shots"].([]any)
+	s := shots[0].(map[string]any)
+	if s["imageFile"] != "manhua/shots/S01.png" || s["audioFile"] != "manhua/audio/S01.wav" {
+		t.Fatalf("audioFile 回填后 imageFile 丢失：%v", s)
+	}
+
+	// 未知镜头号 / 缺参 / 缺字段拒绝
+	if _, err := tool.Run(t.Context(), map[string]any{"action": "update", "id": "S99", "imageFile": "x.png"}); err == nil {
+		t.Fatalf("未知镜头号应报错")
+	}
+	if _, err := tool.Run(t.Context(), map[string]any{"action": "update", "imageFile": "x.png"}); err == nil {
+		t.Fatalf("缺 id 应报错")
+	}
+	if _, err := tool.Run(t.Context(), map[string]any{"action": "update", "id": "S01"}); err == nil {
+		t.Fatalf("缺 imageFile/audioFile 应报错")
+	}
+}
+
 // mustPath 返回工作目录里 storyboard.json 的绝对路径（测试内直接构造用）。
 func mustPath(t *testing.T, ws *tools.Workspace) string {
 	t.Helper()

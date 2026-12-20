@@ -52,7 +52,8 @@ func (t *StoryboardTool) Name() string { return "storyboard" }
 // Description 说明
 func (t *StoryboardTool) Description() string {
 	return "漫剧项目工具（storyboard）：init 建项目骨架；save 写入小说原文与分镜表（校验镜头 schema：id/title/scene 必填，" +
-		"dialogue/duration 可选）；get 读回当前分镜与进度。做「小说 → 一集漫剧」时用它管理项目状态，" +
+		"dialogue/duration 可选）；get 读回当前分镜与进度；update 按 id 回填镜头产物（imageFile/audioFile）。" +
+		"做「小说 → 一集漫剧」时用它管理项目状态，" +
 		"分镜拆解由你完成后经 save 落盘，别把分镜只留在对话里。"
 }
 
@@ -63,8 +64,8 @@ func (t *StoryboardTool) Schema() map[string]any {
 		"properties": map[string]any{
 			"action": map[string]any{
 				"type":        "string",
-				"enum":        []string{"init", "save", "get"},
-				"description": "init=建项目骨架；save=写入小说/分镜（重写整表）；get=读回分镜与进度",
+				"enum":        []string{"init", "save", "get", "update"},
+				"description": "init=建项目骨架；save=写入小说/分镜（重写整表）；get=读回分镜与进度；update=按 id 回填镜头产物（imageFile/audioFile）",
 			},
 			"novel": map[string]any{
 				"type":        "string",
@@ -85,6 +86,18 @@ func (t *StoryboardTool) Schema() map[string]any {
 				},
 				"description": "save 时给：完整分镜表（覆盖式写入）",
 			},
+			"id": map[string]any{
+				"type":        "string",
+				"description": "update 时给：要回填的镜头号，如 S01",
+			},
+			"imageFile": map[string]any{
+				"type":        "string",
+				"description": "update 时可选：场景图文件路径（gen_image 产物），回填到该镜头",
+			},
+			"audioFile": map[string]any{
+				"type":        "string",
+				"description": "update 时可选：配音文件路径（tts 产物），回填到该镜头",
+			},
 		},
 		"required": []string{"action"},
 	}
@@ -103,8 +116,10 @@ func (t *StoryboardTool) Run(_ context.Context, args map[string]any) (any, error
 		return t.save(args)
 	case "get":
 		return t.get()
+	case "update":
+		return t.update(args)
 	default:
-		return nil, fmt.Errorf("storyboard：未知 action %q（init / save / get）", action)
+		return nil, fmt.Errorf("storyboard：未知 action %q（init / save / get / update）", action)
 	}
 }
 
@@ -190,6 +205,55 @@ func (t *StoryboardTool) get() (any, error) {
 		"shotCount": len(shots),
 		"note":      "imageFile/audioFile 由后续出图、配音步骤回填",
 	}, nil
+}
+
+// update 按 id 回填镜头产物字段（出图后回填 imageFile、配音后回填 audioFile）。
+// 只改给的字段，其余不动；找不到镜头号明确报错。
+func (t *StoryboardTool) update(args map[string]any) (any, error) {
+	id := strings.TrimSpace(toStr(args["id"]))
+	if id == "" {
+		return nil, fmt.Errorf("storyboard：update 要给 id（要回填哪个镜头）")
+	}
+	imageFile := strings.TrimSpace(toStr(args["imageFile"]))
+	audioFile := strings.TrimSpace(toStr(args["audioFile"]))
+	if imageFile == "" && audioFile == "" {
+		return nil, fmt.Errorf("storyboard：update 至少要给 imageFile 或 audioFile 之一")
+	}
+	abs, err := t.ws.Resolve("manhua/storyboard.json")
+	if err != nil {
+		return nil, err
+	}
+	data, err := os.ReadFile(abs)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, fmt.Errorf("还没有漫剧项目：先调 storyboard action=init 建骨架")
+		}
+		return nil, fmt.Errorf("读分镜表失败：%w", err)
+	}
+	var shots []Shot
+	if err := json.Unmarshal(data, &shots); err != nil {
+		return nil, fmt.Errorf("分镜表损坏，请用 save 重写整表：%w", err)
+	}
+	hit := false
+	for i := range shots {
+		if shots[i].ID != id {
+			continue
+		}
+		hit = true
+		if imageFile != "" {
+			shots[i].ImageFile = imageFile
+		}
+		if audioFile != "" {
+			shots[i].AudioFile = audioFile
+		}
+	}
+	if !hit {
+		return nil, fmt.Errorf("storyboard：分镜表里没有镜头 %s（用 get 查现有镜头号）", id)
+	}
+	if err := writeStoryboard(abs, shots); err != nil {
+		return nil, err
+	}
+	return t.get()
 }
 
 // validateShots 校验模型给的分镜数组：id/title/scene 必填非空、id 不重复。坏一条就整表拒绝。

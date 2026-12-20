@@ -130,6 +130,45 @@ async function saveM3D() {
   }
 }
 
+/* ---- 文生图通道（item 9：prompt → 图，OpenAI images 兼容协议） ---- */
+const ig = ref({
+  enabled: false, baseUrl: 'https://apihub.agnes-ai.com/v1', apiKey: '', model: 'pavo-flash',
+  size: '1024x1024', hasApiKey: false, ready: false, loading: false,
+});
+const igBusy = ref(false);
+
+async function loadIG() {
+  ig.value.loading = true;
+  try {
+    const r = await API.get('/api/agent/imggen');
+    if (r && r.ok !== false) {
+      ig.value = {
+        enabled: !!r.enabled, baseUrl: r.baseUrl || 'https://apihub.agnes-ai.com/v1', apiKey: '',
+        model: r.model || 'pavo-flash', size: r.size || '1024x1024',
+        hasApiKey: !!r.hasApiKey, ready: !!r.ready, loading: false,
+      };
+    }
+  } finally {
+    ig.value.loading = false;
+  }
+}
+
+async function saveIG() {
+  igBusy.value = true;
+  const r = await API.post('/api/agent/imggen/config', {
+    enabled: ig.value.enabled, baseUrl: ig.value.baseUrl, apiKey: ig.value.apiKey,
+    model: ig.value.model, size: ig.value.size,
+  });
+  igBusy.value = false;
+  if (r && r.ok !== false) {
+    ig.value.apiKey = '';
+    toast('文生图通道已保存', 'ok');
+    await loadIG();
+  } else {
+    toast('保存失败：' + ((r && r.error) || '未知'), 'err');
+  }
+}
+
 onMounted(async () => {
   const c = await API.localConfig();
   server.value = c.server || '';
@@ -138,6 +177,7 @@ onMounted(async () => {
   themePref.value = localStorage.getItem('bz_theme') || 'system';
   loadVoice();
   loadM3D();
+  loadIG();
 });
 
 // 主题交由 main.js 的 __bzTheme 统一处理，data-theme 变化会同步到 Naive 主题
@@ -439,6 +479,45 @@ onMounted(() => { checkDesktopUpdate(true); checkBackendUpdate(true); pollEngine
         <NButton type="primary" :loading="m3dBusy" @click="saveM3D">保存 3D 通道</NButton>
         <span v-if="m3d.ready" class="set-status on"><i class="bz-dot on"></i>通道就绪</span>
         <span v-else class="set-status off"><i class="bz-dot"></i>未就绪{{ m3d.hasApiKey ? '' : '（缺 Key）' }}</span>
+      </div>
+    </section>
+
+    <section class="bz-card set-sec">
+      <div class="set-sec-head">
+        <h2 class="set-sec-title">文生图通道</h2>
+        <p class="set-sec-desc">白泽「自己画图」：gen_image 把画面描述生成图片落回工作目录（漫剧场景图 / 角色立绘 / 封面配图）。走 OpenAI images 兼容协议，BaseURL + 模型名哪家兼容填哪家，密钥只写不回显。</p>
+      </div>
+      <div class="set-rows">
+        <div class="set-row">
+          <span class="set-row-label">启用文生图</span>
+          <span class="set-row-value">
+            <NCheckbox :checked="ig.enabled" @update:checked="v => ig.enabled = v" />
+            <span v-if="ig.hasApiKey" class="set-status on"><i class="bz-dot on"></i>已配 Key</span>
+            <span v-else class="set-status off"><i class="bz-dot"></i>未配 Key</span>
+          </span>
+        </div>
+      </div>
+      <div class="set-grid2">
+        <div class="set-field">
+          <label class="set-label">API Key（留空 = 不改）</label>
+          <NInput v-model:value="ig.apiKey" type="password" size="small" placeholder="Bearer token / API Key" show-eye-on-hover />
+        </div>
+        <div class="set-field">
+          <label class="set-label">Base URL</label>
+          <NInput v-model:value="ig.baseUrl" size="small" placeholder="https://apihub.agnes-ai.com/v1" />
+        </div>
+        <div class="set-field">
+          <label class="set-label">模型 / 尺寸</label>
+          <div style="display:flex;gap:8px">
+            <NInput v-model:value="ig.model" size="small" placeholder="pavo-flash" style="flex:1" />
+            <NInput v-model:value="ig.size" size="small" placeholder="1024x1024" style="width:120px" />
+          </div>
+        </div>
+      </div>
+      <div class="set-actions">
+        <NButton type="primary" :loading="igBusy" @click="saveIG">保存文生图通道</NButton>
+        <span v-if="ig.ready" class="set-status on"><i class="bz-dot on"></i>通道就绪</span>
+        <span v-else class="set-status off"><i class="bz-dot"></i>未就绪{{ ig.hasApiKey ? '' : '（缺 Key）' }}</span>
       </div>
     </section>
 

@@ -1,3 +1,10 @@
+## 0.16.0（次版本 · 漫剧管线第一刀：文生图 + 分镜）
+
+- 白泽「自己画图」：新增 gen_image 工具（prompt → 图片落工作目录），走 OpenAI images 兼容协议（BaseURL + 模型名可配，哪家兼容填哪家，默认 pavo-flash 免费档）；配置走设置页「文生图通道」小节，密钥只写不回显，没配时工具明确报错不静默失败
+- 新增 imggen 包（OpenAI images 兼容客户端：b64_json / url 两种响应形态都认）与 httpapi 端点：GET /api/agent/imggen、POST /api/agent/imggen/config
+- 漫剧管线第一刀（待办 §四 item 13）：新增 storyboard 工具——init 建项目骨架（manhua/ 六件套）、save 把小说原文与分镜表 schema 校验后原子落盘（id/title/scene 必填、镜头号查重、坏一条整表拒绝）、get 读回进度；拆分镜由模型完成后经它保存，imageFile/audioFile 留给后续出图/配音回填
+- 手机端与安装器未动
+
 ## 0.15.1（补丁）
 
 - 修复安装器静默安装卡死：检测到本机已装白泽时弹 MessageBox，NSIS 静默模式（/S）下会永久阻塞，导致一个文件都写不出去；现在静默安装直接跳过该弹窗（交互安装仍会提醒「这是更新」）。

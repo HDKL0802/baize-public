@@ -191,6 +191,20 @@ type Media3D struct {
 	Format     string `json:"format,omitempty"`  // glb / obj / fbx / stl / usdz
 	TimeoutSec int    `json:"timeoutSec,omitempty"` // 轮询上限（秒），默认 1200
 }
+// ImageGen 文生图通道（OpenAI images 兼容协议：POST {base}/images/generations）。
+//
+// 协议统一成 OpenAI 兼容一家，BaseURL + 模型名可配——国内主流图像端点
+// （Agnes / 硅基流动 / 百炼兼容层 / PAVO 等）哪家兼容填哪家。密钥从配置读，不进环境变量。
+type ImageGen struct {
+	Enabled    bool   `json:"enabled"`
+	APIKey     string `json:"apiKey,omitempty"`     // Bearer token（设置页只写不回显）
+	BaseURL    string `json:"baseUrl,omitempty"`    // 默认 https://apihub.agnes-ai.com/v1
+	Model      string `json:"model,omitempty"`      // 默认 pavo-flash（免费档优先）
+	Size       string `json:"size,omitempty"`       // 默认 1024x1024
+	N          int    `json:"n,omitempty"`          // 默认 1
+	TimeoutSec int    `json:"timeoutSec,omitempty"` // 默认 180
+}
+
 // ExternalAgent 一个「外部 Agent」：白泽可以把一段独立的活委托给它执行，只把结论拿回来。
 //
 // 类型（Type）：
@@ -264,6 +278,7 @@ type Config struct {
 	Browser        Browser            `json:"browser"`                 // 浏览器工具（打开网页 / 跑 JS / 截图）
 	Search         Search             `json:"search"`                  // 联网搜索通道（web_search 工具）
 	Media3D        Media3D           `json:"media3d"`                  // 3D 生成通道（gen3d 工具：文/图 → 3D）
+	ImageGen       ImageGen          `json:"imageGen"`                 // 文生图通道（gen_image 工具：文 → 图）
 	PluginSources  []PluginSource     `json:"pluginSources,omitempty"` // 插件源（插件市场）
 	// TraeAdapterEnabled / TraeAdapterIndexURL：Trae 生态适配器的**可选挂载钩子**。
 	//

@@ -46,7 +46,11 @@ func (t *ImageGenTool) Schema() map[string]any {
 		"properties": map[string]any{
 			"prompt": map[string]any{
 				"type":        "string",
-				"description": "画面描述（写清主体、动作、场景、风格；做角色卡时写死画风与外形关键词保证一致性）",
+				"description": "画面描述（写清主体、动作、场景；角色一致性由 character 参数自动附加，别在这里重复写外形）",
+			},
+			"character": map[string]any{
+				"type":        "string",
+				"description": "可选：角色卡 slug（character save 建卡后用它；工具自动把卡的画风锁+外形关键词拼进提示词，保证跨镜头一致）",
 			},
 			"filename": map[string]any{
 				"type":        "string",
@@ -64,6 +68,17 @@ func (t *ImageGenTool) Mutating() bool { return true }
 func (t *ImageGenTool) Run(ctx context.Context, args map[string]any) (any, error) {
 	prompt, _ := args["prompt"].(string)
 	filename, _ := args["filename"].(string)
+	character := strings.ToLower(strings.TrimSpace(toStr(args["character"])))
+
+	// 角色一致性：带 character=<slug> 时读卡，把卡的固定关键词块确定性拼进提示词。
+	// 卡不存在 / 项目没建都明确报错，绝不静默降级成无锁定出图。
+	if character != "" {
+		card, err := loadCard(t.ws, character)
+		if err != nil {
+			return nil, err
+		}
+		prompt = ComposeShotPrompt(prompt, card)
+	}
 
 	if err := t.cfg.Ready(); err != nil {
 		return nil, err
@@ -104,6 +119,9 @@ func (t *ImageGenTool) Run(ctx context.Context, args map[string]any) (any, error
 		"model":  t.cfg.Model,
 		"size":   t.cfg.Size,
 		"prompt": prompt,
+	}
+	if character != "" {
+		result["character"] = character
 	}
 	if len(files) == 1 {
 		result["file"] = files[0]

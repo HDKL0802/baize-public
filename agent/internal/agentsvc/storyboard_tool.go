@@ -37,13 +37,14 @@ func NewStoryboardTool(ws *tools.Workspace) *StoryboardTool {
 
 // Shot 一个分镜（镜头）：schema 是后续管线各步的契约。
 type Shot struct {
-	ID        string `json:"id"`                  // 镜头号（如 S01）
-	Title     string `json:"title"`               // 镜头标题
-	Scene     string `json:"scene"`               // 画面描述（喂 gen_image 的提示词底稿）
-	Dialogue  string `json:"dialogue,omitempty"`  // 旁白/台词（喂 tts 的稿子）
-	Duration  int    `json:"duration,omitempty"`  // 预计时长（秒），可空
-	ImageFile string `json:"imageFile,omitempty"` // 场景图（出图后回填）
-	AudioFile string `json:"audioFile,omitempty"` // 配音（合成后回填）
+	ID         string   `json:"id"`                   // 镜头号（如 S01）
+	Title      string   `json:"title"`                // 镜头标题
+	Scene      string   `json:"scene"`                 // 画面描述（喂 gen_image 的提示词底稿）
+	Dialogue   string   `json:"dialogue,omitempty"`   // 旁白/台词（喂 tts 的稿子）
+	Duration   int      `json:"duration,omitempty"`   // 预计时长（秒），可空
+	Characters []string `json:"characters,omitempty"` // 出现的角色 slug（gen_image 传 character=<slug> 自动带一致性锁定）
+	ImageFile  string   `json:"imageFile,omitempty"`  // 场景图（出图后回填）
+	AudioFile  string   `json:"audioFile,omitempty"`  // 配音（合成后回填）
 }
 
 // Name 工具名
@@ -81,6 +82,11 @@ func (t *StoryboardTool) Schema() map[string]any {
 						"scene": map[string]any{ "type": "string", "description": "画面描述（gen_image 提示词底稿）" },
 						"dialogue": map[string]any{ "type": "string", "description": "旁白/台词（可空）" },
 						"duration": map[string]any{ "type": "integer", "description": "预计秒数（可空）" },
+						"characters": map[string]any{
+							"type":        "array",
+							"items":       map[string]any{ "type": "string" },
+							"description": "该镜头出现的角色 slug（character save 建卡后填；出图时 gen_image 传 character=<slug> 自动带一致性锁定）",
+						},
 					},
 					"required": []string{"id", "title", "scene"},
 				},
@@ -203,7 +209,7 @@ func (t *StoryboardTool) get() (any, error) {
 	return map[string]any{
 		"shots":     shots,
 		"shotCount": len(shots),
-		"note":      "imageFile/audioFile 由后续出图、配音步骤回填",
+		"note":      "imageFile/audioFile 由后续出图、配音步骤回填；characters 列出该镜头角色 slug（gen_image 传 character=<slug>）",
 	}, nil
 }
 
@@ -272,6 +278,13 @@ func validateShots(raw []any) ([]Shot, error) {
 		s.Dialogue = strings.TrimSpace(toStr(m["dialogue"]))
 		if v, ok := m["duration"].(float64); ok && v > 0 {
 			s.Duration = int(v)
+		}
+		if raw, ok := m["characters"].([]any); ok {
+			for _, c := range raw {
+				if cs := strings.TrimSpace(toStr(c)); cs != "" {
+					s.Characters = append(s.Characters, strings.ToLower(cs))
+				}
+			}
 		}
 		if s.ID == "" || s.Title == "" || s.Scene == "" {
 			return nil, fmt.Errorf("storyboard：第 %d 条分镜缺 id/title/scene 必填项", i+1)

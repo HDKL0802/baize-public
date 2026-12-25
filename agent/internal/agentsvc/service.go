@@ -1160,8 +1160,10 @@ func (s *Service) runInner(ctx context.Context, runID, goal, recipe string, auto
 	reg.Register(NewGen3DTool(media3d.FromConfig(cfg.Media3D), s.ws))
 	// 文生图：prompt → 图片落工作目录（漫剧管线底座：场景图/角色卡；配置缺时明确报错，不静默）
 	reg.Register(NewImageGenTool(imggen.FromConfig(cfg.ImageGen), s.ws))
-	// 漫剧项目：分镜表结构化落盘与校验（小说 → 一集漫剧的第一刀；拆分镜由模型完成后经它保存）
+	// 漫剧项目：分镜表结构化落盘与校验（小说 → 一集漫剧；拆分镜由模型完成后经它保存）
 	reg.Register(NewStoryboardTool(s.ws))
+	// 角色卡：画风锁 + 外形关键词 + 锚点图（漫剧角色一致性底座；gen_image 传 character=<slug> 自动拼锁定词）
+	reg.Register(NewCharacterTool(imggen.FromConfig(cfg.ImageGen), s.ws))
 	// 联网搜索：只认显式配置的通道（searxng / duckduckgo）；没配就明确报错，不伪造结果
 	tools.RegisterWebSearch(reg, tools.WebSearchConfig{
 		Provider: cfg.Search.Provider, BaseURL: cfg.Search.BaseURL, APIKey: cfg.Search.APIKey,

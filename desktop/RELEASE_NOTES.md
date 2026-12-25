@@ -1,3 +1,11 @@
+## 0.18.0（次版本 · 漫剧管线第三刀：角色卡一致性）
+
+- 新增 character 工具（漫剧管线第三刀，待办 §四 item 14）：save 写角色卡（slug/name/画风锁 styleLock/外形关键词 appearance/音色 voice 落 manhua/characters/<slug>.json，原子写）；anchor 按卡生成角色锚点图 characters/<slug>.png（供人工核对角色长相）；list 读回全部卡 + 锚点有无 + 各卡在分镜里的引用次数，坏卡明确标「卡损坏」不中断
+- 一致性走提示词层（供应商无关）：gen_image 新增 character=<slug> 参数——带 slug 时读卡，把「角色一致性锁定（必须严格遵守）：画风——…；外形——…。」确定性拼进提示词，所有 OpenAI 兼容文生图通道通用，不依赖各家未必支持的 /images/edits；卡不存在明确报错，绝不静默降级成无锁定出图
+- storyboard 分镜表新增 characters 字段（该镜头出现的角色 slug 列表，出图时喂给 gen_image 的 character 参数），save 校验归一小写、get 回读
+- character_tool_test.go：save/list 往返、坏 slug/缺 name/双空锁定词报错、ComposeShotPrompt 拼接断言、anchor 未注入生图通道报错、坏卡标记、分镜 characters 存取
+- 手机端与安装器未动
+
 ## 0.17.0（次版本 · 漫剧管线第二刀：逐镜头回填）
 
 - storyboard 工具新增 update 动作：按镜头号回填 imageFile / audioFile（只改给的字段、其余不动，未知镜头号明确报错）——逐镜头出图、配音两步的产物从此有了结构化落点，管线状态闭环

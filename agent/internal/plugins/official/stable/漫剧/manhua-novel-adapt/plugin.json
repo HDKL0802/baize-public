@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "manhua-novel-adapt",
+  "name": "小说改编拆镜",
+  "version": "1.0.0",
+  "description": "把小说原文拆成角色表与结构化分镜表，用 storyboard init/save 落盘校验。",
+  "author": "白泽",
+  "homepage": "https://github.com/HDKL0802/baize-public",
+  "license": "MIT",
+  "tags": [
+    "漫剧",
+    "创作",
+    "novel-adapt"
+  ],
+  "minBaize": "1.0.0"
+}

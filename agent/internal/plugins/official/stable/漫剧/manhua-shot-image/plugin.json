@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "manhua-shot-image",
+  "name": "逐镜头出图",
+  "version": "1.0.0",
+  "description": "按分镜表逐条调 gen_image 生成关键帧，回填 imageFile；缺配置明确报错。",
+  "author": "白泽",
+  "homepage": "https://github.com/HDKL0802/baize-public",
+  "license": "MIT",
+  "tags": [
+    "漫剧",
+    "创作",
+    "shot-image"
+  ],
+  "minBaize": "1.0.0"
+}

@@ -205,6 +205,25 @@ type ImageGen struct {
 	TimeoutSec int    `json:"timeoutSec,omitempty"` // 默认 180
 }
 
+// VideoGen 图生视频 / 文生视频通道（Agnes Video 2.5 Flash 兼容协议，默认免费档）。
+//
+// 创建任务 POST {base}/videos（异步），再轮询 GET {base}/agnesapi?video_id=...&model_name=<model>
+// 或 OpenAI Videos 兼容的 GET {base}/videos/{id}；成功后按 url 下载成片。
+// 首帧图（keyframe 模式）要求公网可访问 URL：本地图要么先用 UploadURL 上传，要么显式传 imageUrl，
+// 绝不把本地路径偷偷当 URL 发出去。
+type VideoGen struct {
+	Enabled         bool   `json:"enabled"`
+	APIKey          string `json:"apiKey,omitempty"`      // Bearer token（设置页只写不回显）
+	BaseURL         string `json:"baseUrl,omitempty"`     // 默认 https://apihub.agnes-ai.com/v1
+	Model           string `json:"model,omitempty"`       // 默认 agnes-video-2.5-flash（限时免费）
+	Seconds         int    `json:"seconds,omitempty"`     // 默认 5（4-12）
+	Size            string `json:"size,omitempty"`        // 默认 720P（Flash 固定 720P）
+	AspectRatio     string `json:"aspectRatio,omitempty"` // 默认 9:16（竖屏漫剧）
+	UploadURL       string `json:"uploadUrl,omitempty"`   // 可选：本地首帧图上传端点（POST multipart file → url）
+	TimeoutSec      int    `json:"timeoutSec,omitempty"`  // 轮询总超时，默认 600
+	PollIntervalSec int    `json:"pollIntervalSec,omitempty"` // 轮询间隔，默认 2
+}
+
 // ExternalAgent 一个「外部 Agent」：白泽可以把一段独立的活委托给它执行，只把结论拿回来。
 //
 // 类型（Type）：
@@ -279,6 +298,7 @@ type Config struct {
 	Search         Search             `json:"search"`                  // 联网搜索通道（web_search 工具）
 	Media3D        Media3D           `json:"media3d"`                  // 3D 生成通道（gen3d 工具：文/图 → 3D）
 	ImageGen       ImageGen          `json:"imageGen"`                 // 文生图通道（gen_image 工具：文 → 图）
+	VideoGen       VideoGen          `json:"videoGen"`                 // 图生视频通道（image_to_video 工具：图 → 视频）
 	PluginSources  []PluginSource     `json:"pluginSources,omitempty"` // 插件源（插件市场）
 	// TraeAdapterEnabled / TraeAdapterIndexURL：Trae 生态适配器的**可选挂载钩子**。
 	//

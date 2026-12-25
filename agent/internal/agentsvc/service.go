@@ -38,6 +38,7 @@ import (
 	"baize/internal/voice"
 	"baize/internal/media3d"
 	"baize/internal/imggen"
+	"baize/internal/videogen"
 )
 
 // Version 服务版本。默认值只在没被覆盖时用（单测等）；
@@ -1164,6 +1165,10 @@ func (s *Service) runInner(ctx context.Context, runID, goal, recipe string, auto
 	reg.Register(NewStoryboardTool(s.ws))
 	// 角色卡：画风锁 + 外形关键词 + 锚点图（漫剧角色一致性底座；gen_image 传 character=<slug> 自动拼锁定词）
 	reg.Register(NewCharacterTool(imggen.FromConfig(cfg.ImageGen), s.ws))
+	// 图生视频：关键帧图 + 动作描述 → MP4 落工作目录（漫剧逐镜头动起来；配置缺时明确报错）
+	reg.Register(NewVideoTool(videogen.FromConfig(cfg.VideoGen), s.ws))
+	// 成片合成：按分镜顺序拼接镜头视频 + 混音 + SRT（漫剧最后一公里；依赖本机 ffmpeg）
+	reg.Register(NewComposeTool(s.ws))
 	// 联网搜索：只认显式配置的通道（searxng / duckduckgo）；没配就明确报错，不伪造结果
 	tools.RegisterWebSearch(reg, tools.WebSearchConfig{
 		Provider: cfg.Search.Provider, BaseURL: cfg.Search.BaseURL, APIKey: cfg.Search.APIKey,

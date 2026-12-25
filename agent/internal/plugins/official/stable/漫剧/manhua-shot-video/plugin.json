@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "manhua-shot-video",
+  "name": "逐镜头生视频",
+  "version": "1.0.0",
+  "description": "用 image_to_video 把关键帧与动作描述生成镜头 MP4，回填 videoFile。",
+  "author": "白泽",
+  "homepage": "https://github.com/HDKL0802/baize-public",
+  "license": "MIT",
+  "tags": [
+    "漫剧",
+    "创作",
+    "shot-video"
+  ],
+  "minBaize": "1.0.0"
+}

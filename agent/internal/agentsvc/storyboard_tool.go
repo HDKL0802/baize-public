@@ -44,6 +44,7 @@ type Shot struct {
 	Duration   int      `json:"duration,omitempty"`   // 预计时长（秒），可空
 	Characters []string `json:"characters,omitempty"` // 出现的角色 slug（gen_image 传 character=<slug> 自动带一致性锁定）
 	ImageFile  string   `json:"imageFile,omitempty"`  // 场景图（出图后回填）
+	VideoFile  string   `json:"videoFile,omitempty"`  // 镜头视频（image_to_video 后回填）
 	AudioFile  string   `json:"audioFile,omitempty"`  // 配音（合成后回填）
 }
 
@@ -53,7 +54,7 @@ func (t *StoryboardTool) Name() string { return "storyboard" }
 // Description 说明
 func (t *StoryboardTool) Description() string {
 	return "漫剧项目工具（storyboard）：init 建项目骨架；save 写入小说原文与分镜表（校验镜头 schema：id/title/scene 必填，" +
-		"dialogue/duration 可选）；get 读回当前分镜与进度；update 按 id 回填镜头产物（imageFile/audioFile）。" +
+		"dialogue/duration 可选）；get 读回当前分镜与进度；update 按 id 回填镜头产物（imageFile/videoFile/audioFile）。" +
 		"做「小说 → 一集漫剧」时用它管理项目状态，" +
 		"分镜拆解由你完成后经 save 落盘，别把分镜只留在对话里。"
 }
@@ -99,6 +100,10 @@ func (t *StoryboardTool) Schema() map[string]any {
 			"imageFile": map[string]any{
 				"type":        "string",
 				"description": "update 时可选：场景图文件路径（gen_image 产物），回填到该镜头",
+			},
+			"videoFile": map[string]any{
+				"type":        "string",
+				"description": "update 时可选：镜头视频文件路径（image_to_video 产物），回填到该镜头",
 			},
 			"audioFile": map[string]any{
 				"type":        "string",
@@ -209,11 +214,11 @@ func (t *StoryboardTool) get() (any, error) {
 	return map[string]any{
 		"shots":     shots,
 		"shotCount": len(shots),
-		"note":      "imageFile/audioFile 由后续出图、配音步骤回填；characters 列出该镜头角色 slug（gen_image 传 character=<slug>）",
+		"note":      "imageFile/videoFile/audioFile 由后续出图、生视频、配音步骤回填；characters 列出该镜头角色 slug（gen_image 传 character=<slug>）",
 	}, nil
 }
 
-// update 按 id 回填镜头产物字段（出图后回填 imageFile、配音后回填 audioFile）。
+// update 按 id 回填镜头产物字段（出图后回填 imageFile、生视频后回填 videoFile、配音后回填 audioFile）。
 // 只改给的字段，其余不动；找不到镜头号明确报错。
 func (t *StoryboardTool) update(args map[string]any) (any, error) {
 	id := strings.TrimSpace(toStr(args["id"]))
@@ -221,9 +226,10 @@ func (t *StoryboardTool) update(args map[string]any) (any, error) {
 		return nil, fmt.Errorf("storyboard：update 要给 id（要回填哪个镜头）")
 	}
 	imageFile := strings.TrimSpace(toStr(args["imageFile"]))
+	videoFile := strings.TrimSpace(toStr(args["videoFile"]))
 	audioFile := strings.TrimSpace(toStr(args["audioFile"]))
-	if imageFile == "" && audioFile == "" {
-		return nil, fmt.Errorf("storyboard：update 至少要给 imageFile 或 audioFile 之一")
+	if imageFile == "" && videoFile == "" && audioFile == "" {
+		return nil, fmt.Errorf("storyboard：update 至少要给 imageFile / videoFile / audioFile 之一")
 	}
 	abs, err := t.ws.Resolve("manhua/storyboard.json")
 	if err != nil {
@@ -248,6 +254,9 @@ func (t *StoryboardTool) update(args map[string]any) (any, error) {
 		hit = true
 		if imageFile != "" {
 			shots[i].ImageFile = imageFile
+		}
+		if videoFile != "" {
+			shots[i].VideoFile = videoFile
 		}
 		if audioFile != "" {
 			shots[i].AudioFile = audioFile

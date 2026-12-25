@@ -130,6 +130,47 @@ async function saveM3D() {
   }
 }
 
+/* ---- 图生视频通道（item 10/11：图 + prompt → MP4，Agnes Video 2.5 Flash 兼容协议） ---- */
+const vg = ref({
+  enabled: false, baseUrl: 'https://apihub.agnes-ai.com/v1', apiKey: '', model: 'agnes-video-2.5-flash',
+  seconds: 5, size: '720P', aspectRatio: '9:16', uploadUrl: '',
+  hasApiKey: false, ready: false, loading: false,
+});
+const vgBusy = ref(false);
+
+async function loadVG() {
+  vg.value.loading = true;
+  try {
+    const r = await API.get('/api/agent/videogen');
+    if (r && r.ok !== false) {
+      vg.value = {
+        enabled: !!r.enabled, baseUrl: r.baseUrl || 'https://apihub.agnes-ai.com/v1', apiKey: '',
+        model: r.model || 'agnes-video-2.5-flash', seconds: r.seconds || 5,
+        size: r.size || '720P', aspectRatio: r.aspectRatio || '9:16', uploadUrl: r.uploadUrl || '',
+        hasApiKey: !!r.hasApiKey, ready: !!r.ready, loading: false,
+      };
+    }
+  } finally {
+    vg.value.loading = false;
+  }
+}
+
+async function saveVG() {
+  vgBusy.value = true;
+  const r = await API.post('/api/agent/videogen/config', {
+    enabled: vg.value.enabled, baseUrl: vg.value.baseUrl, apiKey: vg.value.apiKey,
+    model: vg.value.model, seconds: Number(vg.value.seconds), size: vg.value.size,
+    aspectRatio: vg.value.aspectRatio, uploadUrl: vg.value.uploadUrl,
+  });
+  vgBusy.value = false;
+  if (r && r.ok !== false) {
+    vg.value.apiKey = '';
+    toast('图生视频通道已保存', 'ok');
+    await loadVG();
+  } else {
+    toast('保存失败：' + ((r && r.error) || '未知'), 'err');
+  }
+}
 /* ---- 文生图通道（item 9：prompt → 图，OpenAI images 兼容协议） ---- */
 const ig = ref({
   enabled: false, baseUrl: 'https://apihub.agnes-ai.com/v1', apiKey: '', model: 'pavo-flash',
@@ -178,6 +219,7 @@ onMounted(async () => {
   loadVoice();
   loadM3D();
   loadIG();
+  loadVG();
 });
 
 // 主题交由 main.js 的 __bzTheme 统一处理，data-theme 变化会同步到 Naive 主题
@@ -479,6 +521,56 @@ onMounted(() => { checkDesktopUpdate(true); checkBackendUpdate(true); pollEngine
         <NButton type="primary" :loading="m3dBusy" @click="saveM3D">保存 3D 通道</NButton>
         <span v-if="m3d.ready" class="set-status on"><i class="bz-dot on"></i>通道就绪</span>
         <span v-else class="set-status off"><i class="bz-dot"></i>未就绪{{ m3d.hasApiKey ? '' : '（缺 Key）' }}</span>
+      </div>
+    </section>
+
+    <section class="bz-card set-sec">
+      <div class="set-sec-head">
+        <h2 class="set-sec-title">图生视频通道</h2>
+        <p class="set-sec-desc">白泽「让镜头动起来」：image_to_video 把关键帧图 + 动作描述生成 MP4（漫剧逐镜头成片）。默认 Agnes Video 2.5 Flash 免费档；本地首帧图需配公网上传端点，或改传公网 imageUrl，绝不静默把本地路径当 URL。</p>
+      </div>
+      <div class="set-rows">
+        <div class="set-row">
+          <span class="set-row-label">启用图生视频</span>
+          <span class="set-row-value">
+            <NCheckbox :checked="vg.enabled" @update:checked="v => vg.enabled = v" />
+            <span v-if="vg.hasApiKey" class="set-status on"><i class="bz-dot on"></i>已配 Key</span>
+            <span v-else class="set-status off"><i class="bz-dot"></i>未配 Key</span>
+          </span>
+        </div>
+      </div>
+      <div class="set-grid2">
+        <div class="set-field">
+          <label class="set-label">API Key（留空 = 不改）</label>
+          <NInput v-model:value="vg.apiKey" type="password" size="small" placeholder="Bearer token / API Key" show-eye-on-hover />
+        </div>
+        <div class="set-field">
+          <label class="set-label">Base URL</label>
+          <NInput v-model:value="vg.baseUrl" size="small" placeholder="https://apihub.agnes-ai.com/v1" />
+        </div>
+        <div class="set-field">
+          <label class="set-label">模型 / 秒数</label>
+          <div style="display:flex;gap:8px">
+            <NInput v-model:value="vg.model" size="small" placeholder="agnes-video-2.5-flash" style="flex:1" />
+            <NInput v-model:value="vg.seconds" size="small" placeholder="5" style="width:80px" />
+          </div>
+        </div>
+        <div class="set-field">
+          <label class="set-label">分辨率 / 画幅</label>
+          <div style="display:flex;gap:8px">
+            <NInput v-model:value="vg.size" size="small" placeholder="720P" style="width:100px" />
+            <NInput v-model:value="vg.aspectRatio" size="small" placeholder="9:16" style="flex:1" />
+          </div>
+        </div>
+        <div class="set-field">
+          <label class="set-label">本地首帧图上传端点（可选）</label>
+          <NInput v-model:value="vg.uploadUrl" size="small" placeholder="POST multipart file → {url}" />
+        </div>
+      </div>
+      <div class="set-actions">
+        <NButton type="primary" :loading="vgBusy" @click="saveVG">保存图生视频通道</NButton>
+        <span v-if="vg.ready" class="set-status on"><i class="bz-dot on"></i>通道就绪</span>
+        <span v-else class="set-status off"><i class="bz-dot"></i>未就绪{{ vg.hasApiKey ? '' : '（缺 Key）' }}</span>
       </div>
     </section>
 

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "manhua-pipeline",
+  "name": "漫剧总控",
+  "version": "1.0.0",
+  "description": "从一部小说到一集竖屏漫剧的端到端编排：建项目、拆角色、逐镜头出图出视频、配音、拼接成片。",
+  "author": "白泽",
+  "homepage": "https://github.com/HDKL0802/baize-public",
+  "license": "MIT",
+  "tags": [
+    "漫剧",
+    "创作",
+    "pipeline"
+  ],
+  "minBaize": "1.0.0"
+}

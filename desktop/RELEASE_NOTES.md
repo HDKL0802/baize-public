@@ -1,3 +1,9 @@
+## 1.0.0（主版本 · 漫剧管线全链打通 + 官方漫剧插件包）
+
+- 待办 §四 item 15/16/17/18 收口：新增 videogen 图生视频通道（Agnes Video 2.5 / agnes-video-2.5-flash 异步协议，POST /videos → 轮询 /agnesapi → 下载 MP4；首帧只认公网 URL，可选 uploadUrl 上传本地关键帧，没配明确报错）；image_to_video 工具与 storyboard videoFile 回填；设置页「图生视频通道」；/api/agent/videogen 与 /api/agent/videogen/config（不回显密钥）
+- 新增 compose 合成工具（待办 §四 item 17）：读 manhua/storyboard.json，按镜头顺序拼 videoFile，混入 audioFile 并压低原声，生成 SRT 字幕；依赖本机 ffmpeg/ffprobe，缺失明确报安装地址；全链路集成测试 TestManhuaFullChain 走通 init→save→character→gen_image→image_to_video→storyboard update→真 ffmpeg 合成→SRT
+- 官方插件包：agent/internal/plugins/official/stable/漫剧/ 下 7 个插件（manhua-pipeline 总控 + novel-adapt / character-cards / shot-image / shot-video / voiceover / compose），每个含 plugin.json 与 ≥300 字 SKILL.md，精确对应 Go 工具用法与排错；builtin_test 体检通过
+- 手机端与安装器未动
 ## 0.18.0（次版本 · 漫剧管线第三刀：角色卡一致性）
 
 - 新增 character 工具（漫剧管线第三刀，待办 §四 item 14）：save 写角色卡（slug/name/画风锁 styleLock/外形关键词 appearance/音色 voice 落 manhua/characters/<slug>.json，原子写）；anchor 按卡生成角色锚点图 characters/<slug>.png（供人工核对角色长相）；list 读回全部卡 + 锚点有无 + 各卡在分镜里的引用次数，坏卡明确标「卡损坏」不中断

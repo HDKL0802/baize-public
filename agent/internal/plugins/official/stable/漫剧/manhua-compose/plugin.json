@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "manhua-compose",
+  "name": "成片合成",
+  "version": "1.0.0",
+  "description": "用 compose 按分镜顺序拼接镜头视频、混音压原声并生成 SRT 字幕，输出成片 MP4。",
+  "author": "白泽",
+  "homepage": "https://github.com/HDKL0802/baize-public",
+  "license": "MIT",
+  "tags": [
+    "漫剧",
+    "创作",
+    "compose"
+  ],
+  "minBaize": "1.0.0"
+}

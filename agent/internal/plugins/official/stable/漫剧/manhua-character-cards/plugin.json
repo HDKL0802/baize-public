@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "manhua-character-cards",
+  "name": "角色卡一致性",
+  "version": "1.0.0",
+  "description": "用 character save/anchor/list 建画风锁与外形关键词，逐镜头出图带 character 参数锁一致。",
+  "author": "白泽",
+  "homepage": "https://github.com/HDKL0802/baize-public",
+  "license": "MIT",
+  "tags": [
+    "漫剧",
+    "创作",
+    "character-cards"
+  ],
+  "minBaize": "1.0.0"
+}

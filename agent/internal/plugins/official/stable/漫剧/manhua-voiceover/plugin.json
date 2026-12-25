@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "manhua-voiceover",
+  "name": "配音与字幕",
+  "version": "1.0.0",
+  "description": "用 tts 把分镜台词合成逐镜头 WAV，回填 audioFile；台词同步进 compose 的 SRT。",
+  "author": "白泽",
+  "homepage": "https://github.com/HDKL0802/baize-public",
+  "license": "MIT",
+  "tags": [
+    "漫剧",
+    "创作",
+    "voiceover"
+  ],
+  "minBaize": "1.0.0"
+}
